@@ -15,28 +15,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // 1. DATA DICTIONARY FOR CASE STUDIES & PREVIEWS
   // =========================================================================
   const caseStudiesData = {
-    'omni-metrics': {
-      title: 'OmniMetrics — Enterprise SaaS Analytics Suite',
-      category: 'Web Application & SaaS',
-      timeline: '3 Weeks Delivery',
-      client: 'OmniMetrics AI',
-      heroImage: 'assets/project-dashboard.webp',
-      overview: 'OmniMetrics is an AI-powered customer intelligence and revenue analytics platform handling over 10M events daily for B2B SaaS teams.',
-      challenge: 'The client had a clunky, sluggish legacy dashboard with 4.5s load times and high user churn during trial onboarding. Data visualization was rigid and mobile experience was broken.',
-      solution: 'We engineered a bespoke, ultra-fast dashboard with sub-second querying, responsive Chart.js real-time streaming components, dark-mode native interface, and frictionless onboarding workflows.',
-      deliverables: ['Full React 19 / TypeScript SPA', 'Real-time Chart Visualizations', 'Custom Design Token System', 'Mobile-Responsive Viewports', 'API Query Optimization'],
-      techStack: ['React', 'TypeScript', 'Tailwind CSS', 'FastAPI', 'Chart.js', 'Vite'],
-      results: [
-        { metric: '0.38s', label: 'Dashboard Load Time', sublabel: 'Down from 4.5s (-91%)' },
-        { metric: '+340%', label: 'Trial-to-Paid Conv', sublabel: '3.4x higher conversion' },
-        { metric: '99.9%', label: 'Uptime Reliability', sublabel: 'Zero client-side crashes' }
-      ]
+    'zaylo-menswear': {
+      title: 'Zaylo — Handloom Menswear & Coastal Tailoring',
+      category: 'Handloom Menswear E-Commerce',
+      timeline: 'Live Preview',
+      client: 'Zaylo',
+      service: 'web-dev',
+      liveUrl: 'https://6b1c0bc30a63083539080b57--zaylo-clothing.netlify.app/',
+      heroImage: 'assets/zaylo-workshop-hero.jpg',
+      overview: 'A Fort Kochi menswear storefront showcasing small-batch garments made with natural fabrics and handlooms sourced across India.',
+      challenge: 'Present a distinctive menswear collection while helping shoppers explore pieces, put outfits together, and arrange an in-store fitting.',
+      solution: 'The storefront pairs an interactive eight-piece garment selector with category filters, an outfit builder, fabric lookbook, and private fitting bookings.',
+      deliverables: ['Interactive Garment Selector', 'Filterable Product Categories', 'Mix-and-Match Outfit Builder', 'Fabric Lookbook', 'In-Store Fitting Booking Flow'],
+      results: []
     },
     'aura-commerce': {
       title: 'Aura — Modern Luxury E-Commerce Experience',
       category: 'Headless E-Commerce',
       timeline: '2 Weeks Delivery',
       client: 'Aura Lifestyle',
+      service: 'web-dev',
       heroImage: 'assets/project-commerce.webp',
       overview: 'Aura is a high-end luxury lifestyle brand demanding an ultra-minimalist, editorial storefront with instantaneous product previews and zero checkout friction.',
       challenge: 'Standard Shopify themes were bloated with third-party app scripts, causing 60% mobile bounce rate and poor organic Google rankings.',
@@ -54,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: 'Bouquet & Floral Experience',
       timeline: '10 Days Delivery',
       client: 'The secretflorist',
+      service: 'web-dev',
       liveUrl: 'https://thesecretflorist.in',
       heroImage: 'assets/project-florist.webp',
       overview: 'A bespoke luxury bouquet studio seeking an evocative, visual-first online presence with custom floral arrangement curation and same-day delivery scheduling.',
@@ -71,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: 'Brand Identity System',
       timeline: '2 Weeks Delivery',
       client: 'Aether Technologies',
+      service: 'brand-design',
       heroImage: 'assets/project-brand.webp',
       overview: 'A fast-growing generative AI startup needed a world-class brand system to stand out during their institutional fundraising round.',
       challenge: 'The founders had no cohesive visual identity, inconsistent typography, and amateur pitch decks that failed to command enterprise trust.',
@@ -88,6 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
       category: 'Mobile UI/UX Design',
       timeline: '2.5 Weeks Delivery',
       client: 'Zenith Financial',
+      service: 'brand-design',
       heroImage: 'assets/project-mobile.webp',
       overview: 'Next-generation mobile financial application combining biometric verification, multi-currency wallets, and automated micro-investing.',
       challenge: 'Complex banking flows caused steep onboarding drop-offs and low user engagement in wealth management tabs.',
@@ -328,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
    * Append Exact Hash Offset Scroll Correction on Load
    */
   window.addEventListener('load', () => {
-    if (window.location.hash) {
+    if (window.location.hash && !(location.hash === '#contact' && requestedService)) {
       const section = document.querySelector(window.location.hash);
       if (section) {
         setTimeout(() => {
@@ -390,22 +391,33 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileBackdrop = document.getElementById('mobile-backdrop');
   const mobileCloseBtn = document.getElementById('mobile-close-btn');
 
+  let drawerBackground = [];
   let menuLastFocus = null;
 
   function openMobileMenu() {
     if (document.body.classList.contains('mobile-nav-active')) return;
     menuLastFocus = document.activeElement;
+    drawerBackground = [...document.body.children]
+      .filter(el => ![mobileDrawer, mobileBackdrop].includes(el))
+      .map(element => ({ element, wasInert: element.inert }));
+    drawerBackground.forEach(({ element }) => { element.inert = true; });
+    if (mobileDrawer) {
+      mobileDrawer.inert = false;
+      mobileDrawer.setAttribute('aria-hidden', 'false');
+    }
     menuToggleBtn?.setAttribute('aria-expanded', 'true');
     document.body.classList.add('mobile-nav-active');
     mobileDrawer?.classList.add('open');
     mobileBackdrop?.classList.add('open');
-    window.setTimeout(() => {
-      const firstLink = mobileDrawer?.querySelector('.mobile-nav-link, .modal-close-btn');
-      firstLink?.focus({ preventScroll: true });
-    }, 300);
+    mobileCloseBtn?.focus({ preventScroll: true });
   }
 
   function closeMobileMenu(returnFocus = true) {
+    if (!mobileDrawer?.classList.contains('open')) return;
+    drawerBackground.forEach(({ element, wasInert }) => { element.inert = wasInert; });
+    drawerBackground = [];
+    mobileDrawer.inert = true;
+    mobileDrawer.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('mobile-nav-active');
     mobileDrawer?.classList.remove('open');
     mobileBackdrop?.classList.remove('open');
@@ -432,10 +444,8 @@ document.addEventListener('DOMContentLoaded', () => {
     link.addEventListener('click', () => closeMobileMenu(false));
   });
 
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.body.classList.contains('mobile-nav-active')) {
-      closeMobileMenu();
-    }
+  window.matchMedia('(min-width: 960px)').addEventListener('change', e => {
+    if (e.matches) closeMobileMenu(false);
   });
 
   // =========================================================================
@@ -668,6 +678,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncBodyScrollLock() {
     const hasOpenModal = !!document.querySelector('.modal-backdrop.open');
     const hasOpenDrawer = !!mobileDrawer?.classList.contains('open');
+    document.body.classList.toggle('modal-open', hasOpenModal);
     if (hasOpenModal || hasOpenDrawer) {
       document.body.style.overflow = 'hidden';
     } else {
@@ -736,7 +747,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (e.key === 'Tab') {
-      const openModalEl = [caseStudyModal, videoLightboxModal].find(m => m?.classList.contains('open'));
+      const openModalEl = [caseStudyModal, videoLightboxModal, mobileDrawer].find(m => m?.classList.contains('open'));
       if (!openModalEl) return;
 
       const focusables = getFocusable(openModalEl);
@@ -748,7 +759,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
 
-      if (e.shiftKey && document.activeElement === first) {
+      if (!openModalEl.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -776,7 +790,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (modalCaseTimeline) modalCaseTimeline.textContent = cs.timeline;
 
       modalCaseBody.innerHTML = `
-        <h2 style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; line-height: 1.2;">
+        <h2 id="case-study-title" style="font-size: 1.8rem; font-weight: 800; color: #fff; margin-bottom: 0.75rem; line-height: 1.2;">
           ${cs.title}
         </h2>
         <p style="font-size: 0.95rem; color: var(--accent-secondary); margin-bottom: 1.5rem; font-weight: 600;">
@@ -784,10 +798,11 @@ document.addEventListener('DOMContentLoaded', () => {
         </p>
 
         <div style="border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 2rem; border: 1px solid var(--border-subtle);">
-          <img src="${cs.heroImage}" alt="${cs.title}" style="width: 100%; height: 320px; object-fit: cover;" />
+          <img src="${cs.heroImage}" alt="${cs.title}" class="case-study-image" />
         </div>
 
         <!-- 3 Key Metric Results -->
+        ${cs.results && cs.results.length ? `
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2.5rem;">
           ${cs.results.map(r => `
             <div style="background: #15151e; border: 1px solid var(--border-subtle); padding: 1.25rem; border-radius: var(--radius-md);">
@@ -796,7 +811,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div style="font-size: 0.75rem; color: var(--text-muted);">${r.sublabel}</div>
             </div>
           `).join('')}
-        </div>
+        </div>` : ''}
 
         <div style="display: flex; flex-direction: column; gap: 1.75rem; margin-bottom: 2.5rem;">
           <div>
@@ -831,7 +846,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span>Visit Live Website</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
           </a>` : ''}
-          <a href="#contact" class="btn btn-primary close-modal-btn" style="flex: 1;">
+          <a href="index.html?service=${cs.service}#contact" class="btn btn-primary close-modal-btn" style="flex: 1;">
             <span>Contact About Similar Project</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
@@ -867,13 +882,18 @@ document.addEventListener('DOMContentLoaded', () => {
   openVideoBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const videoTitle = btn.getAttribute('data-video-title') || 'Featured Video Project';
-      const videoUrl = btn.getAttribute('data-video-url') || 'https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1';
+      const videoUrl = btn.getAttribute('data-video-url');
       const views = btn.getAttribute('data-views') || '1.5M Views';
       const duration = btn.getAttribute('data-duration') || '0:45';
 
       if (lightboxVideoTitle) lightboxVideoTitle.textContent = videoTitle;
       if (lightboxVideoMeta) lightboxVideoMeta.textContent = `${duration} • ${views} • High-Retention Production`;
-      if (videoIframe) videoIframe.src = videoUrl;
+      if (videoIframe) {
+        videoIframe.parentElement.hidden = !videoUrl;
+        if (videoUrl) videoIframe.src = videoUrl;
+      }
+      const availability = videoLightboxModal?.querySelector('.reel-availability');
+      if (availability) availability.hidden = !!videoUrl;
 
       openModal(videoLightboxModal);
     });
@@ -937,6 +957,29 @@ document.addEventListener('DOMContentLoaded', () => {
   setupPills(budgetPillBtns, selectedBudgetInput);
   setupPills(timelinePillBtns, selectedTimelineInput);
 
+  function focusInquiryForm() {
+    const name = document.getElementById('contact-name');
+    if (!name) return;
+    name.focus({ preventScroll: true });
+    name.scrollIntoView({ behavior: smoothIfAllowed, block: 'center' });
+  }
+
+  const requestedService = new URLSearchParams(location.search).get('service');
+  if (location.hash === '#contact' && serviceSelect &&
+      [...serviceSelect.options].some(option => option.value === requestedService)) {
+    serviceSelect.value = requestedService;
+    window.addEventListener('load', focusInquiryForm, { once: true });
+  }
+
+  const compactServices = window.matchMedia('(max-width: 767px)');
+  function updateServiceDetails() {
+    document.querySelectorAll('.service-details').forEach(details => {
+      details.open = !compactServices.matches;
+    });
+  }
+  updateServiceDetails();
+  compactServices.addEventListener('change', updateServiceDetails);
+
   // Sync "Inquire About This Service" buttons
   const serviceInquiryBtns = document.querySelectorAll('.select-service-inquiry');
   serviceInquiryBtns.forEach(btn => {
@@ -953,13 +996,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      const contactSection = document.getElementById('contact');
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: smoothIfAllowed, block: 'start' });
-        setTimeout(() => {
-          document.getElementById('contact-name')?.focus({ preventScroll: true });
-        }, 650);
-      }
+      focusInquiryForm();
     });
   });
 
@@ -979,10 +1016,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const errorEl = document.getElementById(errorId);
     if (!field || !errorEl) return;
     if (message) {
+      field.setAttribute('aria-invalid', 'true');
       field.classList.add('input-error');
       errorEl.textContent = message;
       errorEl.style.display = 'block';
     } else {
+      field.removeAttribute('aria-invalid');
       field.classList.remove('input-error');
       errorEl.textContent = '';
       errorEl.style.display = 'none';
@@ -993,6 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function clearAllErrors() {
     ['contact-name', 'contact-email', 'contact-service', 'contact-message'].forEach(id => {
       const field = document.getElementById(id);
+      field?.removeAttribute('aria-invalid');
       field?.classList.remove('input-error');
     });
     ['error-name', 'error-email', 'error-service', 'error-message'].forEach(id => {
@@ -1067,8 +1107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const response = await fetch(smartContactForm.action, {
         method: 'POST',
-        body: formData,
-        headers: { 'Accept': 'application/json' }
+        body: new URLSearchParams(formData)
       });
 
       if (response.ok) {

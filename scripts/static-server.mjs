@@ -18,6 +18,11 @@ const types = new Map([
 ]);
 
 createServer(async (request, response) => {
+  if (!['GET', 'HEAD'].includes(request.method)) {
+    response.writeHead(405, { Allow: "GET, HEAD" });
+    response.end();
+    return;
+  }
   try {
     const url = new URL(request.url ?? "/", `http://${request.headers.host}`);
     const pathname = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);

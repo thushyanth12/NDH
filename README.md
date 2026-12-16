@@ -10,14 +10,7 @@
 
 **Ninja Design Hub** is a production-ready portfolio website for a high-end freelancing agency. It showcases web design, UI/UX, brand identity, and digital experience work using a **Black & Flame Orange** design system.
 
-The repository contains two distinct entry points:
-
-| File | Purpose |
-|------|---------|
-| `index.html` | **Ninja Design Hub** — primary portfolio site (dark theme, gold palette) |
-| `ndj.html` | **NDJ Agency** — alternate brand page (orange/black palette, pricing & AI focus) |
-
-Both pages are production-ready and serve distinct branding purposes. `index.html` is the main entry point for deployment.
+`index.html` is the main entry point for deployment.
 
 ---
 
@@ -56,7 +49,6 @@ Both pages are production-ready and serve distinct branding purposes. `index.htm
 ```
 ndj/                         ← repository root
 ├── index.html               ← Main entry point (Ninja Design Hub portfolio)
-├── ndj.html                 ← NDJ Agency brand page (separate identity)
 ├── styles.css               ← Complete design system for index.html
 ├── script.js                ← All JS for index.html (scroll, menu, animations)
 ├── robots.txt               ← Search crawler directives

@@ -26,11 +26,6 @@
   <meta property="twitter:image" content="assets/NDH.webp" />
 
   <!-- Preconnect & Google Fonts — non-blocking load pattern for performance -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" /></noscript>
 
   <!-- Progressive enhancement flag: gates entrance/reveal styles on JS availability -->
   <script>document.documentElement.classList.add('js');</script>
@@ -128,7 +123,7 @@
           <span>Contact Now</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </a>
-        <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Toggle Navigation Menu">
+        <button class="menu-toggle-btn" id="menu-toggle-btn" aria-controls="mobile-drawer" aria-expanded="false" aria-label="Toggle Navigation Menu">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
       </div>
@@ -137,7 +132,7 @@
 
   <!-- Mobile Drawer -->
   <div class="mobile-drawer-backdrop" id="mobile-backdrop"></div>
-  <div class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Menu">
+  <div class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Mobile Menu" aria-hidden="true" inert>
     <div>
       <div class="mobile-drawer-header">
         <div class="brand-logo">
@@ -325,8 +320,8 @@
             Aether AI
           </span>
           <span class="client-pill">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            OmniMetrics SaaS
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            Zaylo Handloom Menswear
           </span>
           <span class="client-pill">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -350,8 +345,8 @@
             Aether AI
           </span>
           <span class="client-pill">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            OmniMetrics SaaS
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            Zaylo Handloom Menswear
           </span>
           <span class="client-pill">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
@@ -418,28 +413,31 @@
               </div>
               <h3 class="service-title">Web &amp; SaaS Development</h3>
               <p class="service-desc">Fast, accessible web platforms, landing pages, and web apps with sub-second load times and high Lighthouse performance.</p>
-              <ul class="service-features-list">
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Custom React / TypeScript / Next.js web applications</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>High-converting direct-response landing pages &amp; funnels</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Headless Shopify &amp; Stripe e-commerce integrations</span>
-                </li>
-              </ul>
-              <div class="service-tools">
-                <span class="service-tool-badge">React</span>
-                <span class="service-tool-badge">TypeScript</span>
-                <span class="service-tool-badge">Tailwind CSS</span>
-                <span class="service-tool-badge">Next.js</span>
-                <span class="service-tool-badge">Vite</span>
-                <span class="service-tool-badge">Shopify</span>
-              </div>
+              <details class="service-details" open>
+                <summary>Deliverables and tools</summary>
+                <ul class="service-features-list">
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Custom React / TypeScript / Next.js web applications</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>High-converting direct-response landing pages &amp; funnels</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Headless Shopify &amp; Stripe e-commerce integrations</span>
+                  </li>
+                </ul>
+                <div class="service-tools">
+                  <span class="service-tool-badge">React</span>
+                  <span class="service-tool-badge">TypeScript</span>
+                  <span class="service-tool-badge">Tailwind CSS</span>
+                  <span class="service-tool-badge">Next.js</span>
+                  <span class="service-tool-badge">Vite</span>
+                  <span class="service-tool-badge">Shopify</span>
+                </div>
+              </details>
             </div>
             <button class="service-action-btn select-service-inquiry" data-service="web-dev" type="button">
               <span>Inquire About Web Development</span>
@@ -462,26 +460,29 @@
               </div>
               <h3 class="service-title">Graphic &amp; Brand Design Systems</h3>
               <p class="service-desc">Visual identities, structured design tokens, vector guidelines, and marketing collateral designed for clear recognition.</p>
-              <ul class="service-features-list">
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Logo marks &amp; typographic design systems</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Design tokens, UI kits &amp; style guides</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Pitch decks, banners &amp; marketing packaging</span>
-                </li>
-              </ul>
-              <div class="service-tools">
-                <span class="service-tool-badge">Figma</span>
-                <span class="service-tool-badge">Illustrator</span>
-                <span class="service-tool-badge">Photoshop</span>
-                <span class="service-tool-badge">Brand Guidelines</span>
-              </div>
+              <details class="service-details" open>
+                <summary>Deliverables and tools</summary>
+                <ul class="service-features-list">
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Logo marks &amp; typographic design systems</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Design tokens, UI kits &amp; style guides</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Pitch decks, banners &amp; marketing packaging</span>
+                  </li>
+                </ul>
+                <div class="service-tools">
+                  <span class="service-tool-badge">Figma</span>
+                  <span class="service-tool-badge">Illustrator</span>
+                  <span class="service-tool-badge">Photoshop</span>
+                  <span class="service-tool-badge">Brand Guidelines</span>
+                </div>
+              </details>
             </div>
             <button class="service-action-btn select-service-inquiry" data-service="brand-design" type="button">
               <span>Inquire About Branding</span>
@@ -500,26 +501,29 @@
               </div>
               <h3 class="service-title">Video Editing &amp; Motion Graphics</h3>
               <p class="service-desc">Fast pacing, motion graphics, sound design, and color grading built to retain viewer attention across short-form and long-form video formats.</p>
-              <ul class="service-features-list">
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Short-form video editing for Reels, TikTok, or YouTube</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Long-form YouTube production and editing</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Product demo videos and commercials</span>
-                </li>
-              </ul>
-              <div class="service-tools">
-                <span class="service-tool-badge">Premiere Pro</span>
-                <span class="service-tool-badge">After Effects</span>
-                <span class="service-tool-badge">DaVinci Resolve</span>
-                <span class="service-tool-badge">Sound FX</span>
-              </div>
+              <details class="service-details" open>
+                <summary>Deliverables and tools</summary>
+                <ul class="service-features-list">
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Short-form video editing for Reels, TikTok, or YouTube</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Long-form YouTube production and editing</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Product demo videos and commercials</span>
+                  </li>
+                </ul>
+                <div class="service-tools">
+                  <span class="service-tool-badge">Premiere Pro</span>
+                  <span class="service-tool-badge">After Effects</span>
+                  <span class="service-tool-badge">DaVinci Resolve</span>
+                  <span class="service-tool-badge">Sound FX</span>
+                </div>
+              </details>
             </div>
             <button class="service-action-btn select-service-inquiry" data-service="video-editing" type="button">
               <span>Inquire About Video</span>
@@ -538,26 +542,29 @@
               </div>
               <h3 class="service-title">Social Strategy &amp; Growth</h3>
               <p class="service-desc">Data-backed content matrices, hook engineering, account audits, and organic scaling funnels that turn passive followers into paying customers.</p>
-              <ul class="service-features-list">
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Organic reach optimization across Instagram, LinkedIn &amp; WhatsApp (+91 81241 25555)</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Hook testing &amp; algorithmic retention framework</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Lead generation &amp; WhatsApp onboarding funnels</span>
-                </li>
-              </ul>
-              <div class="service-tools">
-                <span class="service-tool-badge">Analytics</span>
-                <span class="service-tool-badge">Content Matrix</span>
-                <span class="service-tool-badge">Hook Framework</span>
-                <span class="service-tool-badge">WhatsApp Funnels</span>
-              </div>
+              <details class="service-details" open>
+                <summary>Deliverables and tools</summary>
+                <ul class="service-features-list">
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Organic reach optimization across Instagram, LinkedIn &amp; WhatsApp (+91 81241 25555)</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Hook testing &amp; algorithmic retention framework</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Lead generation &amp; WhatsApp onboarding funnels</span>
+                  </li>
+                </ul>
+                <div class="service-tools">
+                  <span class="service-tool-badge">Analytics</span>
+                  <span class="service-tool-badge">Content Matrix</span>
+                  <span class="service-tool-badge">Hook Framework</span>
+                  <span class="service-tool-badge">WhatsApp Funnels</span>
+                </div>
+              </details>
             </div>
             <button class="service-action-btn select-service-inquiry" data-service="social-growth" type="button">
               <span>Inquire About Social Growth</span>
@@ -576,26 +583,29 @@
               </div>
               <h3 class="service-title">Content Creation &amp; Creative Direction</h3>
               <p class="service-desc">Editorial copy, carousel slides, infographics, plus recurring newsletters to build credibility and attract customers.</p>
-              <ul class="service-features-list">
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Engaging LinkedIn &amp; Instagram carousel decks</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>High-converting sales copy &amp; email newsletters</span>
-                </li>
-                <li class="service-feature-item">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Brand storytelling &amp; content calendar scheduling</span>
-                </li>
-              </ul>
-              <div class="service-tools">
-                <span class="service-tool-badge">Copywriting</span>
-                <span class="service-tool-badge">Storytelling</span>
-                <span class="service-tool-badge">Carousels</span>
-                <span class="service-tool-badge">Newsletters</span>
-              </div>
+              <details class="service-details" open>
+                <summary>Deliverables and tools</summary>
+                <ul class="service-features-list">
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Engaging LinkedIn &amp; Instagram carousel decks</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>High-converting sales copy &amp; email newsletters</span>
+                  </li>
+                  <li class="service-feature-item">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <span>Brand storytelling &amp; content calendar scheduling</span>
+                  </li>
+                </ul>
+                <div class="service-tools">
+                  <span class="service-tool-badge">Copywriting</span>
+                  <span class="service-tool-badge">Storytelling</span>
+                  <span class="service-tool-badge">Carousels</span>
+                  <span class="service-tool-badge">Newsletters</span>
+                </div>
+              </details>
             </div>
             <button class="service-action-btn select-service-inquiry" data-service="content-creation" type="button">
               <span>Inquire About Content Creation</span>
@@ -641,11 +651,11 @@
         <div class="category-hub-grid" id="portfolio-grid">
           
           <!-- Hub Card 1: Web Development -->
-          <a href="web-development.html" class="category-hub-card fx-reveal" aria-label="Explore Web Development & SaaS portfolio (3 projects)">
+          <a href="web-development.html" class="category-hub-card fx-reveal" aria-label="Explore Web Development & E-Commerce portfolio (3 projects)">
             <div class="category-hub-media">
               <picture>
-                <source srcset="assets/project-dashboard.webp" type="image/webp" />
-                <img src="assets/project-dashboard.png" alt="Web Development & SaaS Platforms" width="800" height="450" loading="lazy" decoding="async" />
+                <source srcset="assets/project-commerce.webp" type="image/webp" />
+                <img src="assets/project-commerce.png" alt="Web Development & E-Commerce Storefronts" width="800" height="450" loading="lazy" decoding="async" />
               </picture>
               <div class="category-hub-overlay">
                 <span class="category-hub-meta-badge">
@@ -657,17 +667,17 @@
             <div class="category-hub-body">
               <div>
                 <div class="category-hub-title-row">
-                  <h3 class="category-hub-title">Web Development &amp; SaaS</h3>
+                  <h3 class="category-hub-title">Web Development &amp; E-Commerce</h3>
                   <div class="category-hub-icon-pill">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
                   </div>
                 </div>
                 <p class="category-hub-desc">
-                  Fast React &amp; Next.js platforms, custom floral e-commerce (The Secret Florist), storefronts (Aura Commerce), and SaaS analytics tools (OmniMetrics).
+                  Fast web platforms, custom floral e-commerce (The Secret Florist), handloom menswear (Zaylo), and modern storefronts (Aura Commerce).
                 </p>
                 <div class="category-hub-chips">
                   <span class="tech-chip">The Secret Florist</span>
-                  <span class="tech-chip">OmniMetrics SaaS</span>
+                  <span class="tech-chip">Zaylo Handloom Menswear</span>
                   <span class="tech-chip">Aura Commerce</span>
                   <span class="tech-chip">Next.js / React</span>
                 </div>
@@ -1235,15 +1245,13 @@
 
           <!-- Right Smart Form Card -->
           <div class="contact-form-card">
-            <!-- Netlify Forms: form submissions handled automatically on Netlify hosting.
-                 For local dev, submissions POST to Formspree as a fallback (replace YOUR_FORMSPREE_ID). -->
             <form
               id="smart-contact-form"
               name="ndh-contact"
               method="POST"
               data-netlify="true"
               data-netlify-honeypot="bot-field"
-              action="https://formspree.io/f/YOUR_FORMSPREE_ID"
+              action="/"
               novalidate
             >
               <!-- Netlify hidden field (required for Netlify Forms) -->
@@ -1272,12 +1280,12 @@
                 <label class="form-label" for="contact-service">What do you need?</label>
                 <select id="contact-service" name="service" class="form-input form-select" aria-required="true" aria-describedby="error-service">
                   <option value="" disabled selected>Pick the closest match</option>
-                  <option value="web-dev">A website or web app</option>
+                  <option value="web-dev"> Website</option>
                   <option value="brand-design">Brand identity / logo / design system</option>
                   <option value="video-editing">Video editing or motion</option>
                   <option value="social-growth">Social media growth strategy</option>
                   <option value="content-creation">Content creation</option>
-                  <option value="full-stack">All of the above / not sure</option>
+                  <option value="full-stack">All of the above / Others</option>
                 </select>
                 <span class="form-field-error" id="error-service" role="alert" aria-live="polite"></span>
               </div>
@@ -1398,7 +1406,7 @@
        ========================================================================= -->
 
   <!-- 1. Case Study Slide-over / Modal -->
-  <div class="modal-backdrop" id="case-study-modal" aria-hidden="true" role="dialog">
+  <div class="modal-backdrop" id="case-study-modal" aria-labelledby="case-study-title" aria-modal="true" aria-hidden="true" role="dialog">
     <div class="modal-card">
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -1414,7 +1422,7 @@
   </div>
 
   <!-- 2. Video Showcase Lightbox Modal -->
-  <div class="modal-backdrop" id="video-lightbox-modal" aria-hidden="true" role="dialog">
+  <div class="modal-backdrop" id="video-lightbox-modal" aria-labelledby="lightbox-video-title" aria-modal="true" aria-hidden="true" role="dialog">
     <div class="modal-card" style="max-width: 850px; background: #000; padding: 0;">
       <div class="modal-header" style="background: rgba(15,15,20,0.9);">
         <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -1424,7 +1432,7 @@
         <button class="modal-close-btn close-modal-btn" aria-label="Close video">✕</button>
       </div>
       <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; background: #000;">
-        <iframe id="video-iframe" src="" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <iframe id="video-iframe" title="Portfolio video player" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
       <div style="padding: 1.25rem 1.75rem; display: flex; align-items: center; justify-content: space-between; background: #0c0c10;">
         <div style="font-size: 0.85rem; color: var(--text-secondary);" id="lightbox-video-meta">4.8M Organic Views • High Retention Edit</div>
