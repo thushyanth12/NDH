@@ -949,6 +949,37 @@ body.mobile-nav-active .mobile-drawer {
    HERO SECTION
    ========================================================================== */
 
+/* Ninja Design Hub | approved hero illustration */
+@media (min-width: 1024px) {
+  /* Keep the moving image behind the original copy and links. */
+  #home .hero-grid > .hero-content { z-index: 1; }
+
+  #home .hero-orbital::before {
+    opacity: 0.94; /* Keep the animated glow visible through the artwork. */
+    content: "";
+    position: absolute;
+    inset: -8% -50% -10% -46%;
+    z-index: 2;
+    pointer-events: none;
+    background: url("assets/ninja.webp") center / cover no-repeat;
+    mask-image: radial-gradient(ellipse 49% 53% at 52% 50%, black 72%, transparent 100%);
+  }
+}
+
+/* The original orbital scene is hidden on smaller screens. */
+@media (max-width: 1023.98px) {
+  #home .hero-grid::after {
+    content: "";
+    display: block;
+    justify-self: center;
+    width: min(112%, 42rem);
+    aspect-ratio: 1.55;
+    pointer-events: none;
+    background: url("assets/ninja-small.webp") center / cover no-repeat;
+    mask-image: radial-gradient(ellipse 60% 55% at 52% 49%, black 73%, transparent 100%);
+  }
+}
+
 .hero-section {
   position: relative;
   padding-top: clamp(6rem, 14vw, 8.5rem);
