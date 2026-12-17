@@ -971,23 +971,17 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('load', focusInquiryForm, { once: true });
   }
 
-  const compactServices = window.matchMedia('(max-width: 767px)');
-  function updateServiceDetails() {
-    document.querySelectorAll('.service-details').forEach(details => {
-      details.open = !compactServices.matches;
-    });
-  }
-  updateServiceDetails();
-  compactServices.addEventListener('change', updateServiceDetails);
-
   // Sync "Inquire About This Service" buttons
   const serviceInquiryBtns = document.querySelectorAll('.select-service-inquiry');
   serviceInquiryBtns.forEach(btn => {
     btn.addEventListener('click', () => {
+      // Reopen the inquiry form after a previous successful submission.
+      if (smartContactForm?.style.display === 'none') resetFormBtn?.click();
       const serviceVal = btn.getAttribute('data-service');
       if (serviceVal) {
         if (serviceSelect) {
           serviceSelect.value = serviceVal;
+          serviceSelect.dispatchEvent(new Event('input', { bubbles: true }));
         }
         servicePillBtns.forEach(p => {
           if (p.getAttribute('data-value') === serviceVal) {

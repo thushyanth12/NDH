@@ -1581,26 +1581,129 @@ body.mobile-nav-active .mobile-drawer {
   position: relative;
 }
 
-.services-grid {
+/* Service cards have independent portfolio links and inquiry buttons. */
+#services .ndh-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: clamp(1.5rem, 2.6vw, 2.75rem);
+}
+#services .ndh-heading h2, #services .ndh-work h3 {
+  font-family: Inter, sans-serif;
+  text-transform: none;
+  color: #f5f0ee;
+  margin: 0;
+}
+#services .ndh-heading h2 {
+  font-size: clamp(2.4rem, 4.35vw, 4.5rem);
+  font-weight: 680;
+  letter-spacing: -.06em;
+  line-height: 1.1;
+}
+#services .ndh-heading span, #services .ndh-heading strong { color: #ff4500; }
+#services .ndh-heading p, #services .ndh-work p {
+  color: #a8a8a8;
+  font: 400 1rem/1.48 Inter, sans-serif;
+  letter-spacing: -.018em;
+  margin: 0;
+}
+#services .services-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(.75rem, 1.08vw, 1rem);
 }
-
-@media (min-width: 768px) {
-  .services-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.ndh-service {
+  --card: #111;
+  --space: clamp(1rem, 1.55vw, 1.4rem);
+  position: relative;
+  background: var(--card);
+  border: 1px solid #2c2c2c;
+  border-radius: 1.05rem;
+  display: flex;
 }
-
-@media (min-width: 1024px) {
-  .services-grid {
-    grid-template-columns: repeat(3, 1fr);
+.ndh-work {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space);
+  border-radius: inherit;
+  flex: 1;
+  min-width: 0;
+}
+.ndh-service svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 1.9;
+}
+.ndh-work > svg {
+  width: 2.35rem;
+  height: 2.35rem;
+  color: #ff4500;
+  margin-bottom: clamp(2rem, 3.2vw, 3rem);
+}
+#services .ndh-work h3 {
+  font-size: clamp(1.055rem, 1.46vw, 1.255rem);
+  font-weight: 660;
+  letter-spacing: -.045em;
+  line-height: 1.25;
+  margin-bottom: .6rem;
+}
+.ndh-inquire {
+  position: absolute;
+  right: calc(var(--space) - 6px);
+  top: calc(var(--space) - 3px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #d4d4d4;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.ndh-inquire::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  border: 1px solid #474747;
+}
+.ndh-inquire svg { position: relative; stroke-width: 1.55; }
+.ndh-inquire:is(:hover,:focus-visible,:active)::before { background: #ff4500; border-color: #ff4500; }
+.ndh-inquire:is(:hover,:focus-visible,:active) { color: #050505; }
+.ndh-service :focus-visible { outline: 2px solid #ff4500; outline-offset: 3px; }
+.ndh-service:focus-within { border-color: #ff4500; }
+@media (hover: hover) {
+  .ndh-service:hover { border-color: #e03000; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ndh-service:not(.fx-reveal) { transition: border-color .22s ease; }
+  .ndh-inquire::before { transition: background-color .2s, border-color .2s; }
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  #services .services-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ndh-service { grid-column: span 2; }
+  .ndh-service:nth-child(n+4) { grid-column: span 3; }
+  #services .ndh-work h3 { font-size: 1.2rem; }
+}
+@media (max-width: 760px) {
+  #services .ndh-heading { flex-direction: column; gap: .65rem; }
+  #services .services-grid { grid-template-columns: minmax(0, 1fr); }
+  .ndh-service { --space: clamp(.7rem, 3.6vw, 1.25rem); }
+  .ndh-work {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-content: center;
+    column-gap: var(--space);
+    padding: 1.25rem calc(var(--space) + 47px) 1.25rem var(--space);
   }
-
-  .service-card-featured {
-    grid-column: span 2;
-  }
+  .ndh-work > svg { width: 2rem; height: 2rem; grid-row: 1/3; align-self: center; margin: 0; }
+  #services .ndh-work h3 { font-size: clamp(1.06rem, 4.8vw, 1.28rem); margin-bottom: .35rem; }
+  #services .ndh-work p { font-size: .96rem; line-height: 1.45; }
+  .ndh-inquire { top: calc(50% - 22px); }
 }
 
 .service-card {
