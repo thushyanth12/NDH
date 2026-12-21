@@ -2237,8 +2237,17 @@ body.mobile-nav-active .mobile-drawer {
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+.portfolio-card-footer .btn,
+.subpage-cta-actions .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
 .portfolio-card-footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   align-items: center;
   justify-content: space-between;
   padding-top: 1rem;
@@ -4126,6 +4135,7 @@ body.page-ready .hero-stats-grid.hero-entrance {
    TESTIMONIALS SECTION
    ========================================================================== */
 .testimonials-section {
+  overflow-x: clip; /* Contain the horizontal card entrance at tablet widths. */
   padding: clamp(3.5rem, 8vw, 6rem) 0;
 }
 
@@ -4137,7 +4147,7 @@ body.page-ready .hero-stats-grid.hero-entrance {
 
 @media (min-width: 768px) {
   .testimonials-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

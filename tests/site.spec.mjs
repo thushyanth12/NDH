@@ -53,6 +53,14 @@ for (const name of ['index', ...categories]) {
     const mobile = page.viewportSize().width < 960;
     await expect(mobile ? page.locator('#menu-toggle-btn') : page.locator('header nav')).toBeVisible();
     await info.attach(name + '-' + info.project.name, { body: await page.screenshot(), contentType: 'image/png' });
+    const overflow = await page.locator('.portfolio-card-footer, .portfolio-card-footer .btn, .subpage-cta-actions .btn')
+      .evaluateAll(elements => elements.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.innerText));
+    expect(overflow, 'Portfolio actions must fit inside their containers').toEqual([]);
+    if (name === 'index' && page.viewportSize().width >= 768) {
+      const grid = page.locator('.testimonials-grid');
+      const columns = await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+      await expect(grid.locator('.testimonial-card')).toHaveCount(columns);
+    }
     const widths = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(widths[0], 'Document width exceeds layout viewport').toBeLessThanOrEqual(widths[1] + 1);
   });
@@ -61,6 +69,7 @@ for (const name of ['index', ...categories]) {
 test('published performance figures match verified totals', async ({ page }) => {
   await page.goto('/index.html');
   await page.locator('.results-section').scrollIntoViewIfNeeded();
+  await expect(page.locator('.result-number[data-counter-complete="true"]')).toHaveCount(3, { timeout: 10000 });
   await expect(page.locator('.result-card:nth-child(1) .result-number')).toHaveText('₹1 Lakh');
   await expect(page.locator('.result-card:nth-child(2) .result-number')).toHaveText('100k');
 
@@ -76,13 +85,14 @@ test('published performance figures match verified totals', async ({ page }) => 
   await expect(page.locator('body')).not.toContainText('1.2M');
 });
 
-for (const category of categories) {
-  test(category + ' navigation round trip', async ({ page }) => {
-    await page.goto('/index.html#work');
-    await page.locator('.category-hub-card[href="' + category + '.html"]').click();
-    await expect(page).toHaveURL(new RegExp('/' + category + '\\.html$'));
-    await page.locator('.breadcrumb-nav a[href="index.html#work"]').click();
-    await expect(page).toHaveURL(/index\.html#work$/);
+for (const destination of [...categories.map(name => name + '.html'), 'social-growth.html#content-work']) {
+  test(destination + ' navigation round trip', async ({ page }) => {
+    await page.goto('/index.html#services');
+    await page.locator('.ndh-work[href="' + destination + '"]').click();
+    await expect(page).toHaveURL('/' + destination);
+    await page.locator('.breadcrumb-nav a[href="index.html#services"]').click();
+    await expect(page).toHaveURL('/index.html#services');
+    await expect(page.locator('#services')).toBeInViewport();
   });
 }
 

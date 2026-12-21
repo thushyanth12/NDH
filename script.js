@@ -1218,7 +1218,11 @@ document.addEventListener('DOMContentLoaded', () => {
           ? current.toFixed(decimals)
           : Math.round(current).toLocaleString('en-IN');
         el.textContent = `${prefix}${formatted}${suffix}`;
-        if (progress < 1) requestAnimationFrame(step);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.dataset.counterComplete = 'true';
+        }
       }
       requestAnimationFrame(step);
     }

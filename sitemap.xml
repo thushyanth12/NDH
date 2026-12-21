@@ -6,4 +6,16 @@
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url>
+    <loc>https://ninjadesignhub.netlify.app/web-development.html</loc>
+  </url>
+  <url>
+    <loc>https://ninjadesignhub.netlify.app/brand-design.html</loc>
+  </url>
+  <url>
+    <loc>https://ninjadesignhub.netlify.app/video-motion.html</loc>
+  </url>
+  <url>
+    <loc>https://ninjadesignhub.netlify.app/social-growth.html</loc>
+  </url>
 </urlset>
