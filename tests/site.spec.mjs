@@ -58,6 +58,24 @@ for (const name of ['index', ...categories]) {
   });
 }
 
+test('published performance figures match verified totals', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.locator('.results-section').scrollIntoViewIfNeeded();
+  await expect(page.locator('.result-card:nth-child(1) .result-number')).toHaveText('₹1 Lakh');
+  await expect(page.locator('.result-card:nth-child(2) .result-number')).toHaveText('100k');
+
+  await page.goto('/social-growth.html');
+  await expect(page.locator('.subpage-metrics-strip')).toContainText('100k Total Organic Impressions');
+  await expect(page.locator('body')).not.toContainText('4.2M');
+  await expect(page.locator('body')).not.toContainText('145k');
+
+  await page.goto('/video-motion.html');
+  await expect(page.locator('.subpage-metrics-strip')).toContainText('100k Total Organic Impressions');
+  await expect(page.locator('body')).not.toContainText('6.0M');
+  await expect(page.locator('body')).not.toContainText('4.8M');
+  await expect(page.locator('body')).not.toContainText('1.2M');
+});
+
 for (const category of categories) {
   test(category + ' navigation round trip', async ({ page }) => {
     await page.goto('/index.html#work');

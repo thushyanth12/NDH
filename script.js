@@ -883,7 +883,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       const videoTitle = btn.getAttribute('data-video-title') || 'Featured Video Project';
       const videoUrl = btn.getAttribute('data-video-url');
-      const views = btn.getAttribute('data-views') || '1.5M Views';
+      const views = btn.getAttribute('data-views') || 'Video project';
       const duration = btn.getAttribute('data-duration') || '0:45';
 
       if (lightboxVideoTitle) lightboxVideoTitle.textContent = videoTitle;
@@ -1202,8 +1202,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Map of partial text → final numeric target + suffix/prefix
     const counterMap = [
-      { selector: '.result-card:nth-child(1) .result-number', start: 0, end: 125,  prefix: '₹', suffix: ' Cr+', duration: 2200 },
-      { selector: '.result-card:nth-child(2) .result-number', start: 0, end: 125,  prefix: '',  suffix: 'M+',   duration: 2200 },
+      { selector: '.result-card:nth-child(1) .result-number', start: 0, end: 1, prefix: '₹', suffix: ' Lakh', duration: 2200 },
+      { selector: '.result-card:nth-child(2) .result-number', start: 0, end: 100, prefix: '', suffix: 'k', duration: 2200 },
       { selector: '.result-card:nth-child(3) .result-number', start: 0.3, end: 0.8, prefix: '< ', suffix: 's',  duration: 1800, decimals: 1 },
     ];
 
