@@ -71,6 +71,33 @@ for (const name of ['index', 'works', ...categories]) {
   });
 }
 
+test('reduced motion keeps client marks and tools visible and loads one hero image', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const artwork = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (['/assets/ninja.webp', '/assets/ninja-small.webp'].includes(path)) artwork.push(path);
+  });
+  await page.goto('/index.html');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+  const large = page.viewportSize().width >= 1024;
+  expect(artwork).toEqual([large ? '/assets/ninja.webp' : '/assets/ninja-small.webp']);
+  for (const [track, count] of [['.clients-marquee-track', 6], ['.marquee-track', 8]]) {
+    await expect(page.locator(track)).toHaveCSS('animation-name', 'none');
+    const items = page.locator(track + ' > :visible');
+    await expect(items).toHaveCount(count);
+    expect(await items.evaluateAll(elements => elements.every(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= window.innerWidth;
+    }))).toBe(true);
+  }
+  await expect(page.locator('.process-step-card')).toHaveCount(5);
+  const heroSize = await page.locator('.hero-title').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  const headingSize = await page.locator('#ndh-services-title').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  expect(heroSize).toBeGreaterThan(headingSize);
+});
+
 test('published performance figures match verified totals', async ({ page }) => {
   await page.goto('/index.html');
   await page.locator('.results-section').scrollIntoViewIfNeeded();
@@ -131,6 +158,7 @@ test('mobile drawer dismissal and focus', async ({ page }) => {
     for (const method of ['close', 'escape', 'backdrop', 'link']) {
       await toggle.click();
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.locator('#mobile-close-btn')).toBeFocused();
       if (method === 'close') await page.locator('#mobile-close-btn').click();
       if (method === 'escape') await page.keyboard.press('Escape');
       if (method === 'backdrop') await page.locator('#mobile-backdrop').click({ position: { x: 1, y: 100 } });

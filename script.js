@@ -208,9 +208,9 @@ document.addEventListener('DOMContentLoaded', () => {
       curX = lerp(curX, targetX, 0.065);
       curY = lerp(curY, targetY, 0.065);
 
-      // 3D tilt — whole orbital tilts in perspective (max ±12°)
+      // 3D tilt — whole orbital tilts in perspective (max ±5°)
       heroOrbital.style.transform =
-        `perspective(900px) rotateX(${curY * -12}deg) rotateY(${curX * 12}deg)`;
+        `perspective(900px) rotateX(${curY * -5}deg) rotateY(${curX * 5}deg)`;
 
       // Glow blob tracks cursor with larger amplitude (feels magnetically attached)
       if (orbGlow) {
@@ -221,15 +221,16 @@ document.addEventListener('DOMContentLoaded', () => {
       // Cards parallax at depth-weighted speeds
       orbitCards.forEach((card, i) => {
         const d = CARD_DEPTH[i] ?? 0.6;
-        card.style.setProperty('--px', `${curX * 22 * d}px`);
-        card.style.setProperty('--py', `${curY * 22 * d}px`);
+        card.style.setProperty('--px', `${curX * 12 * d}px`);
+        card.style.setProperty('--py', `${curY * 12 * d}px`);
       });
 
-      // Stop RAF when sufficiently at rest (prevents idle CPU burn after leave)
+      // Stop requesting frames once the tilt settles.
       const atRest = Math.abs(curX - targetX) < 0.001 && Math.abs(curY - targetY) < 0.001;
-      if (atRest && targetX === 0 && targetY === 0) {
-        cancelAnimationFrame(rafId);
+      if (atRest) {
         rafId = null;
+        // Hold a stationary pointer's pose without continuously repainting.
+        if (targetX || targetY) return;
         // Final cleanup — hand off rest state to CSS transition
         heroOrbital.style.transform = '';
         if (orbGlow) {
@@ -336,7 +337,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const scrollMarginTop = getComputedStyle(section).scrollMarginTop;
           window.scrollTo({
             top: section.offsetTop - (parseInt(scrollMarginTop) || 0),
-            behavior: 'smooth'
+            behavior: smoothIfAllowed
           });
         }, 100);
       }
@@ -424,9 +425,9 @@ document.addEventListener('DOMContentLoaded', () => {
     menuToggleBtn?.setAttribute('aria-expanded', 'false');
     if (returnFocus) {
       const target = menuLastFocus && document.contains(menuLastFocus) ? menuLastFocus : menuToggleBtn;
-      menuLastFocus = null;
-      window.setTimeout(() => target?.focus({ preventScroll: true }), 80);
+      target?.focus({ preventScroll: true });
     }
+    menuLastFocus = null;
   }
 
   menuToggleBtn?.addEventListener('click', () => {
@@ -693,15 +694,16 @@ document.addEventListener('DOMContentLoaded', () => {
     modalEl.classList.add('open');
     modalEl.setAttribute('aria-hidden', 'false');
     syncBodyScrollLock();
-    // Focus the first interactive control inside the dialog.
-    window.setTimeout(() => {
-      const first = getFocusable(modalEl)[0];
-      first?.focus({ preventScroll: true });
-    }, 60);
+    getFocusable(modalEl)[0]?.focus({ preventScroll: true });
   }
 
   function closeModal(modalEl, returnFocus = true) {
     if (!modalEl || !modalEl.classList.contains('open')) return;
+    // Restore focus before hiding the dialog, without stealing the next keypress.
+    if (returnFocus && modalLastFocus?.isConnected) {
+      modalLastFocus.focus({ preventScroll: true });
+    }
+    modalLastFocus = null;
     modalEl.classList.remove('open');
     modalEl.setAttribute('aria-hidden', 'true');
 
@@ -713,14 +715,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     syncBodyScrollLock();
-
-    if (returnFocus && modalLastFocus && document.contains(modalLastFocus)) {
-      const target = modalLastFocus;
-      modalLastFocus = null;
-      window.setTimeout(() => target.focus({ preventScroll: true }), 60);
-    } else {
-      modalLastFocus = null;
-    }
   }
 
   document.querySelectorAll('.close-modal-btn').forEach(btn => {
@@ -1160,7 +1154,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // =========================================================================
   const preloader = document.getElementById('preloader') || document.getElementById('loader') || document.querySelector('.loader');
   if (preloader) {
-    const minDisplayTime = REDUCED_MOTION ? 0 : 800;
+    const minDisplayTime = REDUCED_MOTION ? 0 : 350;
     const startTime = performance.now();
     let isDismissed = false;
 
@@ -1174,7 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (preloader.parentNode) {
           preloader.remove();
         }
-      }, 650);
+      }, 350);
     };
 
     const triggerDismissal = () => {

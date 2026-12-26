@@ -32,11 +32,11 @@
   <script>document.documentElement.classList.add('js');</script>
 
   <!-- Fetch only the artwork used by the current hero layout. -->
-  <link rel="preload" as="image" href="assets/ninja-small.webp" media="(max-width: 1023.98px)" />
-  <link rel="preload" as="image" href="assets/ninja.webp" media="(min-width: 1024px)" />
+  <link rel="preload" as="image" fetchpriority="high" href="assets/ninja-small.webp" media="(max-width: 1023.98px)" />
+  <link rel="preload" as="image" fetchpriority="high" href="assets/ninja.webp" media="(min-width: 1024px)" />
 
   <!-- Refresh these asset versions when their contents change. -->
-  <link rel="stylesheet" href="styles.css?v=a6be22dc" />
+  <link rel="stylesheet" href="styles.css?v=f20529a6" />
 
   <!-- If JavaScript is unavailable, skip the preloader & reveal animations -->
   <noscript>
@@ -314,7 +314,7 @@
         <p class="clients-heading">Trusted by ambitious brands</p>
       </div>
       <div class="clients-marquee-wrap">
-        <div class="clients-marquee-track" aria-hidden="true">
+        <div class="clients-marquee-track">
           <!-- Items duplicated for seamless infinite scroll -->
           <span class="client-pill">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -341,27 +341,27 @@
             Kavya — Creator Brand
           </span>
           <!-- Duplicate set for seamless loop -->
-          <span class="client-pill">
+          <span class="client-pill" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             The Secret Florist
           </span>
-          <span class="client-pill">
+          <span class="client-pill" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="12 8 8 12 12 16 16 12 12 8"/></svg>
             Aether AI
           </span>
-          <span class="client-pill">
+          <span class="client-pill" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
             Zaylo Handloom Menswear
           </span>
-          <span class="client-pill">
+          <span class="client-pill" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
             Aura Commerce
           </span>
-          <span class="client-pill">
+          <span class="client-pill" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
             Zenith Neo-Banking
           </span>
-          <span class="client-pill">
+          <span class="client-pill" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
             Kavya — Creator Brand
           </span>
@@ -383,11 +383,15 @@
           <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>DaVinci Resolve</span></div>
           <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span>Shopify</span></div>
           <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg><span>Premiere Pro</span></div>
-          <!-- Duplicate for infinite seamless scroll -->
-          <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span>React &amp; Next.js</span></div>
-          <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="12 8 8 12 12 16 16 12 12 8"></polygon></svg><span>TypeScript</span></div>
-          <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg><span>Figma</span></div>
-          <div class="marquee-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg><span>Tailwind CSS</span></div>
+          <!-- Duplicate set for seamless loop -->
+          <div class="marquee-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg><span>React &amp; Next.js</span></div>
+          <div class="marquee-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="12 8 8 12 12 16 16 12 12 8"></polygon></svg><span>TypeScript</span></div>
+          <div class="marquee-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg><span>Figma</span></div>
+          <div class="marquee-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg><span>Tailwind CSS</span></div>
+          <div class="marquee-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg><span>After Effects</span></div>
+          <div class="marquee-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg><span>DaVinci Resolve</span></div>
+          <div class="marquee-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span>Shopify</span></div>
+          <div class="marquee-item" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg><span>Premiere Pro</span></div>
         </div>
       </div>
     </section>
@@ -930,7 +934,7 @@
        ========================================================================= -->
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-top-grid">
+      <div class="footer-top-grid home-footer">
         <!-- Brand Info -->
         <div class="footer-brand-col">
           <a href="#home" class="brand-logo">
@@ -1060,6 +1064,6 @@
   </a>
 
   <!-- JavaScript -->
-  <script src="script.js?v=f4c79361" defer></script>
+  <script src="script.js?v=e049a9f1" defer></script>
 </body>
 </html>
