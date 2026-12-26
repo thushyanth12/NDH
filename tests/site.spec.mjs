@@ -45,13 +45,18 @@ const test = base.extend({
   }, { auto: true }]
 });
 
-for (const name of ['index', ...categories]) {
+for (const name of ['index', 'works', ...categories]) {
   test(name + ' layout and header', async ({ page }, info) => {
     await page.goto('/' + name + '.html');
     await expect(page.locator('#preloader')).toBeHidden();
     await expect(page.locator('header .brand-logo')).toBeVisible();
     const mobile = page.viewportSize().width < 960;
     await expect(mobile ? page.locator('#menu-toggle-btn') : page.locator('header nav')).toBeVisible();
+    for (const menu of ['.nav-links', '.mobile-nav-links']) {
+      const works = page.locator(menu + ' a[href="works.html"]');
+      await expect(works).toContainText('Works');
+      await expect(page.locator(menu + ' a[href="works.html"] + a')).toContainText('Services');
+    }
     await info.attach(name + '-' + info.project.name, { body: await page.screenshot(), contentType: 'image/png' });
     const overflow = await page.locator('.portfolio-card-footer, .portfolio-card-footer .btn, .subpage-cta-actions .btn')
       .evaluateAll(elements => elements.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.innerText));
@@ -85,10 +90,27 @@ test('published performance figures match verified totals', async ({ page }) => 
   await expect(page.locator('body')).not.toContainText('1.2M');
 });
 
+test('service cards stay on the homepage and only the plus buttons start inquiries', async ({ page }) => {
+  await page.goto('/index.html#services');
+  const cards = page.locator('#services .ndh-service');
+  await expect(cards).toHaveCount(5);
+  await expect(cards.locator('a, [role="link"]')).toHaveCount(0);
+  for (const card of await cards.all()) {
+    await card.click();
+    await expect(page).toHaveURL('/index.html#services');
+    await expect(page.locator('#contact-service')).toHaveValue('');
+  }
+  for (const service of ['web-dev', 'brand-design', 'video-editing', 'social-growth', 'content-creation']) {
+    await cards.locator('button[data-service="' + service + '"]').click();
+    await expect(page.locator('#contact-service')).toHaveValue(service);
+    await expect(page.locator('#contact-name')).toBeFocused();
+  }
+});
+
 for (const destination of [...categories.map(name => name + '.html'), 'social-growth.html#content-work']) {
-  test(destination + ' navigation round trip', async ({ page }) => {
+  test(destination + ' footer navigation round trip', async ({ page }) => {
     await page.goto('/index.html#services');
-    await page.locator('.ndh-work[href="' + destination + '"]').click();
+    await page.locator('footer a[href="' + destination + '"]').click();
     await expect(page).toHaveURL('/' + destination);
     await page.locator('.breadcrumb-nav a[href="index.html#services"]').click();
     await expect(page).toHaveURL('/index.html#services');
@@ -112,7 +134,7 @@ test('mobile drawer dismissal and focus', async ({ page }) => {
       if (method === 'close') await page.locator('#mobile-close-btn').click();
       if (method === 'escape') await page.keyboard.press('Escape');
       if (method === 'backdrop') await page.locator('#mobile-backdrop').click({ position: { x: 1, y: 100 } });
-      if (method === 'link') await page.locator('.mobile-nav-link').first().click();
+      if (method === 'link') await page.locator('.mobile-nav-link[href="#services"]').click();
       await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     }
 
@@ -132,6 +154,67 @@ test('mobile drawer dismissal and focus', async ({ page }) => {
   }
 });
 
+test('Works opens from the menu and the homepage call to action', async ({ page }) => {
+  await page.goto('/index.html');
+  const mobile = page.viewportSize().width < 960;
+  if (mobile) await page.locator('#menu-toggle-btn').click();
+  const menu = mobile ? '.mobile-nav-links' : '.nav-links';
+  await page.locator(menu + ' a[href="works.html"]').click();
+  await expect(page).toHaveURL('/works.html');
+  await expect(page.locator(menu + ' [aria-current="page"]')).toContainText('Works');
+  await expect(page.locator('#portfolio-grid article:visible')).toHaveCount(8);
+  await page.goBack();
+  await expect(page.locator('#preloader')).toBeHidden();
+  await page.locator('.hero-ctas').evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  await page.getByRole('link', { name: 'See Our Work' }).click();
+  await expect(page).toHaveURL('/works.html');
+  await expect(page.locator('[data-filter="all"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Works filters show distinct projects and preserve the selection after closing details', async ({ page }) => {
+  await page.goto('/works.html');
+  const cards = page.locator('#portfolio-grid .portfolio-card:visible');
+  const titles = cards.locator('.portfolio-card-title');
+  const all = await titles.allTextContents();
+  expect(new Set(all).size).toBe(8);
+  const groups = [
+    ['web', ['The secretflorist', 'Zaylo — Handloom Menswear', 'Aura Modern Commerce']],
+    ['brand', ['Aether AI Identity & Guidelines', 'Zenith Neo-Banking App UI']],
+    ['video', ['SaaS Product Launch Reel', 'NextGen AI Brand Anthem']],
+    ['social', ['Organic social content campaigns']],
+    ['content', ['Organic social content campaigns']],
+    ['all', all],
+  ];
+  for (const [filter, expected] of groups) {
+    const button = page.locator('[data-filter="' + filter + '"]');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.works-filters [aria-pressed="true"]')).toHaveCount(1);
+    await expect(titles).toHaveText(expected);
+    await expect(page.locator('#portfolio-count')).toHaveText(expected.length + (expected.length === 1 ? ' project' : ' projects'));
+    if (filter === 'web') {
+      const zaylo = cards.filter({ hasText: 'Zaylo' });
+      const url = 'https://zaylo-clothing.netlify.app/';
+      await expect(zaylo.locator('.works-live')).toHaveAttribute('href', url);
+      const trigger = zaylo.getByRole('button', { name: 'View Case Study' });
+      await trigger.click();
+      await expect(page.getByRole('link', { name: 'Visit Live Website' })).toHaveAttribute('href', url);
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+    }
+    if (filter === 'video') {
+      for (const trigger of await cards.locator('.open-video-modal').all()) {
+        await trigger.click();
+        await expect(page.locator('.reel-availability')).toBeVisible();
+        await page.keyboard.press('Escape');
+      }
+    }
+    await expect(titles).toHaveText(expected);
+    await expect(page).toHaveURL('/works.html');
+  }
+});
+
 test('web filters', async ({ page }) => {
   await page.goto('/web-development.html');
   for (const [filter, count] of [['commerce', 3], ['all', 3]]) {
@@ -141,18 +224,19 @@ test('web filters', async ({ page }) => {
 });
 
 test('Zaylo is the second web project', async ({ page }) => {
+  const zayloUrl = 'https://zaylo-clothing.netlify.app/';
   await page.goto('/web-development.html');
   const project = page.locator('#portfolio-grid .portfolio-card').nth(1);
   await expect(project.locator('.portfolio-card-title')).toHaveText('Zaylo — Handloom Menswear');
   await expect(project.locator('img')).toHaveAttribute('src', 'assets/zaylo-workshop-hero.jpg');
   await expect(project.locator('a[title="Visit Zaylo Live Site"]')).toHaveAttribute(
     'href',
-    'https://6b1c0bc30a63083539080b57--zaylo-clothing.netlify.app/'
+    zayloUrl
   );
   await project.getByRole('button', { name: 'View Case Study' }).click();
   const caseStudy = page.locator('#modal-case-body');
   await expect(caseStudy).toContainText('interactive eight-piece garment selector');
-  await expect(caseStudy).toContainText('Visit Live Website');
+  await expect(caseStudy.getByRole('link', { name: 'Visit Live Website' })).toHaveAttribute('href', zayloUrl);
   await expect(caseStudy.locator('.mono')).toHaveCount(0);
 });
 

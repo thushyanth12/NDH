@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
       timeline: 'Live Preview',
       client: 'Zaylo',
       service: 'web-dev',
-      liveUrl: 'https://6b1c0bc30a63083539080b57--zaylo-clothing.netlify.app/',
+      liveUrl: 'https://zaylo-clothing.netlify.app/',
       heroImage: 'assets/zaylo-workshop-hero.jpg',
       overview: 'A Fort Kochi menswear storefront showcasing small-batch garments made with natural fabrics and handlooms sourced across India.',
       challenge: 'Present a distinctive menswear collection while helping shoppers explore pieces, put outfits together, and arrange an in-store fitting.',
@@ -455,7 +455,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const portfolioTabs       = document.getElementById('portfolio-tabs');
   const scrollLeftBtn       = document.getElementById('filter-scroll-left');
   const scrollRightBtn      = document.getElementById('filter-scroll-right');
-  const portfolioFilterBtns = document.querySelectorAll('#portfolio-tabs .filter-btn');
+  const portfolioFilterBtns = document.querySelectorAll('.filter-btn[data-filter]');
+  const portfolioCount      = document.getElementById('portfolio-count');
   const portfolioCards      = document.querySelectorAll('#portfolio-grid .portfolio-card');
 
   function updateCategoryMorphFlow() {
@@ -609,12 +610,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      portfolioFilterBtns.forEach(b => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
+      portfolioFilterBtns.forEach(button => {
+        const selected = button === btn;
+        button.classList.toggle('active', selected);
+        const state = button.matches('[role="tab"]') ? 'aria-selected' : 'aria-pressed';
+        button.setAttribute(state, String(selected));
       });
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
 
       // Smoothly center the clicked tab in the carousel track
       if (portfolioTabs) {
@@ -628,21 +629,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const filter = btn.getAttribute('data-filter');
 
+      let visibleCount = 0;
       portfolioCards.forEach(card => {
-        const category = card.getAttribute('data-category');
-        if (filter === 'all' || category === filter) {
-          card.style.display = 'flex';
-          card.style.animation = 'fadeIn 0.3s ease';
-          // If this card never finished its first scroll reveal, show it now
-          // so filtering never leaves an invisible card behind.
-          if (card.classList.contains('fx-reveal')) {
-            card.classList.remove('fx-reveal', 'in-view');
-            card.style.removeProperty('--fx-delay');
-          }
-        } else {
-          card.style.display = 'none';
+        // Space-separated services let one project appear under multiple filters.
+        const categories = card.dataset.category.split(/\s+/);
+        const visible = filter === 'all' || categories.includes(filter);
+        card.style.display = visible ? '' : 'none';
+        if (visible) {
+          visibleCount++;
+          finalizeReveal(card);
+          if (!REDUCED_MOTION) card.style.animation = 'fadeIn 0.3s ease';
         }
       });
+      if (portfolioCount) {
+        portfolioCount.textContent = visibleCount + (visibleCount === 1 ? ' project' : ' projects');
+      }
     });
   });
 

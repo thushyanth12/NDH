@@ -1,0 +1,155 @@
+.works {
+  padding-block: clamp(3.5rem, 6vw, 6rem) clamp(4rem, 7vw, 7rem);
+}
+
+.works-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
+.works-heading h1 {
+  margin: 0;
+  font: 680 clamp(2.4rem, 4.35vw, 4.5rem)/1.1 Inter, sans-serif;
+  letter-spacing: -.06em;
+  color: var(--text-main);
+}
+
+.works-heading span { color: #ff4500; }
+.works-heading output { color: var(--text-secondary); font-size: .95rem; }
+
+.works-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.works-filters .filter-btn {
+  min-height: 44px;
+  padding-inline: clamp(.75rem, 1.55vw, 1.25rem);
+}
+
+.works .portfolio-grid {
+  gap: clamp(1.25rem, 2vw, 1.75rem);
+}
+
+.works .portfolio-card { position: relative; }
+
+.works .portfolio-card-media {
+  flex: none;
+  aspect-ratio: 16 / 10;
+  background: #191715;
+}
+
+.works .portfolio-card-media img {
+  object-fit: contain;
+  background: #050505;
+}
+
+.works .works-photo img { object-fit: cover; }
+
+.works .portfolio-card-body {
+  padding: clamp(1rem, 1.75vw, 1.5rem);
+}
+
+.works-service {
+  margin: 0 0 .45rem;
+  font-size: .8rem;
+  font-weight: 600;
+  color: #ff7648;
+}
+
+.works .portfolio-card-title {
+  font-size: clamp(1.15rem, 1.45vw, 1.35rem);
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+
+.works .portfolio-card-footer {
+  padding-top: .65rem;
+  gap: .25rem .75rem;
+}
+
+.works .portfolio-card-footer :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  color: var(--text-main);
+  font-size: .875rem;
+  font-weight: 600;
+  transition: color var(--transition-fast);
+}
+
+/* Extend the primary action across its card while keeping the live link separate. */
+.works .portfolio-card-footer > :first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.works .portfolio-card-footer > :first-child::after {
+  content: "→" / "";
+  color: #ff7648;
+}
+
+.works .portfolio-card-footer .works-live {
+  position: relative;
+  color: var(--text-secondary);
+}
+
+.works .portfolio-card-footer :is(button, a):hover { color: #ff7648; }
+
+.works-duration {
+  position: absolute;
+  bottom: .85rem;
+  right: .85rem;
+  background: rgb(0 0 0 / 80%);
+  border-radius: .35rem;
+  padding: .15rem .45rem;
+  font-size: .8rem;
+}
+
+.works-stat {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  height: 100%;
+  background: radial-gradient(ellipse at bottom, #622009, #170e0a 80%);
+  color: var(--text-main);
+}
+
+.works-stat strong {
+  color: #ff6227;
+  font: 700 clamp(4rem, 7vw, 6rem)/1 var(--font-brand);
+  letter-spacing: -.07em;
+}
+
+@media (min-width: 601px) and (max-width: 920px) {
+  .works-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .works-filters .filter-btn {
+    justify-content: center;
+    padding-inline: .5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .works-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .works-filters .filter-btn {
+    justify-content: center;
+    font-size: clamp(.75rem, 3.5vw, .875rem);
+    padding-inline: .25rem;
+    white-space: normal;
+  }
+}

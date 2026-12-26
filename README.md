@@ -49,7 +49,9 @@
 ```
 ndj/                         ← repository root
 ├── index.html               ← Main entry point (Ninja Design Hub portfolio)
-├── styles.css               ← Complete design system for index.html
+├── works.html               ← Filterable portfolio across all services
+├── works.css                ← Gallery layout and responsive filters
+├── styles.css               ← Shared site design system
 ├── script.js                ← All JS for index.html (scroll, menu, animations)
 ├── robots.txt               ← Search crawler directives
 ├── sitemap.xml              ← XML sitemap for SEO
@@ -166,10 +168,9 @@ Swap Google Font families in the `<link>` tag inside `index.html` and update the
 
 ### Projects
 
-Each project card lives in the **Selected Work** section of `index.html`. Duplicate an `<article class="project-card">` block and update:
-- `src` — point to your image in `assets/`
-- `alt` — descriptive alt text
-- Category tags, title, description, and tech stack spans
+Add each project to its service page and to the gallery in `works.html`. Use a single gallery card for a shared project. Its `data-category` can contain multiple space-separated filter values, such as `social content`.
+
+For case studies, reuse the same `data-case` key as the service page. The dialog reads the project details and live URL from `caseStudiesData` in `script.js`. Update the gallery’s initial project count and the expected projects in `tests/site.spec.mjs` when adding or removing work.
 
 ### Contact email
 
@@ -185,7 +186,7 @@ Update the `href` values in the contact section and footer of `index.html`.
 
 The portfolio itself is the screenshot — open `index.html` in a browser to see the live design.
 
-Key sections: Hero → Why Us → Stats → Trusted Brands → Services → Selected Work → Testimonials → Process → FAQ → Contact
+Key sections: Hero → Why Us → Stats → Trusted Brands → Services → Results → Testimonials → Process → FAQ → Contact
 
 ---
 
