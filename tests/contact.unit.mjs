@@ -23,9 +23,7 @@ function simulateSheets() {
         },
         getValues: () => rows.slice(row - 1, row - 1 + height).map(r => r.slice(column - 1, column - 1 + width)),
         getValue: () => rows[row - 1][column - 1],
-        createTextFinder(id) {
-          return { matchEntireCell: () => ({ findNext: () => this.getValues().find(([v]) => v === id) }) };
-        }
+        isBlank() { return this.getValues().flat().every(value => value === ''); }
       };
     }
   };
@@ -80,6 +78,30 @@ test('the function and script save a single safe row even after a lost response'
   rows[0][1] = 'Wrong header';
   assert.equal((await send()).status, 502);
   assert.equal(rows.length, 3);
+});
+
+test('reuse cleared rows from row 2 while preserving partial entries and later retries', () => {
+  const { rows, props, runtime } = simulateSheets();
+  const save = submissionId => JSON.parse(runtime.doPost({ postData: { contents: JSON.stringify({
+    secret: props.NDH_CONTACT_SECRET, submissionId, name: 'Test', email: 'test@example.invalid',
+    service: 'Website', message: 'Test message'
+  }) } }));
+  for (let i = 0; i < 5; i++) rows.push(['', '', '', '', '', randomUUID()]);
+  const first = rows[1][5];
+  assert.equal(save(first).ok, true);
+  assert.equal(rows[1][1], 'Test');
+  rows[3][2] = 'preserve@example.invalid';
+  const later = randomUUID();
+  rows[5] = [new Date(), 'Later', 'later@example.invalid', 'Website', 'Keep', later];
+  assert.equal(save(later).ok, true);
+  assert.equal(rows[2][1], '');
+  for (const i of [2, 4, 6]) {
+    const id = randomUUID();
+    assert.equal(save(id).ok, true);
+    assert.equal(rows[i][5], id);
+  }
+  assert.equal(rows[3][2], 'preserve@example.invalid');
+  assert.equal(rows[5][1], 'Later');
 });
 
 test('invalid input, missing settings and non-JSON upstream replies cannot report success', async t => {

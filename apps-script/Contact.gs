@@ -51,13 +51,22 @@ function doPost(e) {
       const sheet = SpreadsheetApp.openById(config.NDH_SHEET_ID).getSheetById(0);
       checkHeaders_(sheet);
       const last = sheet.getLastRow();
+      let row = last + 1;
       if (last > 1) {
-        const match = sheet.getRange(2, 6, last - 1, 1).createTextFinder(id).matchEntireCell(true).findNext();
-        if (match) return receipt_(id);
+        // Clearing A:E can leave a retry ID in F. Only real responses occupy a row.
+        const entries = sheet.getRange(2, 1, last - 1, 6).getValues();
+        for (let i = 0; i < entries.length; i++) {
+          const entry = entries[i];
+          if (entry.slice(0, 5).some(value => value !== '')) {
+            if (entry[5] === id) return receipt_(id);
+          } else if (row > last && sheet.getRange(i + 2, 1, 1, 5).isBlank()) {
+            // Keep checking later rows for retries before filling the first gap.
+            row = i + 2;
+          }
+        }
       }
       // Escape formulas before writing the answers and retry ID in a single operation.
       const text = answers.map(value => /^[=+@'-]/.test(value) ? "'" + value : value);
-      const row = last + 1;
       if (row > sheet.getMaxRows()) sheet.insertRowAfter(last);
       sheet.getRange(row, 1).setNumberFormat('yyyy-mm-dd hh:mm:ss');
       sheet.getRange(row, 2, 1, 5).setNumberFormat('@');
