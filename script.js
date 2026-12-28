@@ -603,50 +603,65 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: false });
   }
 
+  function selectPortfolioFilter(btn) {
+    portfolioFilterBtns.forEach(button => {
+      const selected = button === btn;
+      button.classList.toggle('active', selected);
+      const state = button.matches('[role="tab"]') ? 'aria-selected' : 'aria-pressed';
+      button.setAttribute(state, String(selected));
+    });
+
+    // Smoothly center the clicked tab in the carousel track
+    if (portfolioTabs) {
+      const btnLeft = btn.offsetLeft;
+      const btnWidth = btn.offsetWidth;
+      const trackWidth = portfolioTabs.clientWidth;
+      const targetScroll = btnLeft - (trackWidth / 2) + (btnWidth / 2);
+      portfolioTabs.scrollTo({ left: targetScroll, behavior: smoothIfAllowed });
+      setTimeout(updateCategoryMorphFlow, 350);
+    }
+
+    const filter = btn.getAttribute('data-filter');
+
+    let visibleCount = 0;
+    portfolioCards.forEach(card => {
+      // Space-separated services let one project appear under multiple filters.
+      const categories = card.dataset.category.split(/\s+/);
+      const visible = filter === 'all' || categories.includes(filter);
+      card.style.display = visible ? '' : 'none';
+      if (visible) {
+        visibleCount++;
+        finalizeReveal(card);
+        if (!REDUCED_MOTION) card.style.animation = 'fadeIn 0.3s ease';
+      }
+    });
+    if (portfolioCount) {
+      portfolioCount.textContent = visibleCount + (visibleCount === 1 ? ' project' : ' projects');
+    }
+  }
+
   portfolioFilterBtns.forEach(btn => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', () => {
       const href = btn.getAttribute('href');
-      if (href && !href.startsWith('#')) {
-        // Direct page navigation (e.g. web-development.html)
-        return;
-      }
+      if (href && !href.startsWith('#')) return;
+      selectPortfolioFilter(btn);
 
-      portfolioFilterBtns.forEach(button => {
-        const selected = button === btn;
-        button.classList.toggle('active', selected);
-        const state = button.matches('[role="tab"]') ? 'aria-selected' : 'aria-pressed';
-        button.setAttribute(state, String(selected));
-      });
-
-      // Smoothly center the clicked tab in the carousel track
-      if (portfolioTabs) {
-        const btnLeft = btn.offsetLeft;
-        const btnWidth = btn.offsetWidth;
-        const trackWidth = portfolioTabs.clientWidth;
-        const targetScroll = btnLeft - (trackWidth / 2) + (btnWidth / 2);
-        portfolioTabs.scrollTo({ left: targetScroll, behavior: smoothIfAllowed });
-        setTimeout(updateCategoryMorphFlow, 350);
-      }
-
-      const filter = btn.getAttribute('data-filter');
-
-      let visibleCount = 0;
-      portfolioCards.forEach(card => {
-        // Space-separated services let one project appear under multiple filters.
-        const categories = card.dataset.category.split(/\s+/);
-        const visible = filter === 'all' || categories.includes(filter);
-        card.style.display = visible ? '' : 'none';
-        if (visible) {
-          visibleCount++;
-          finalizeReveal(card);
-          if (!REDUCED_MOTION) card.style.animation = 'fadeIn 0.3s ease';
-        }
-      });
-      if (portfolioCount) {
-        portfolioCount.textContent = visibleCount + (visibleCount === 1 ? ' project' : ' projects');
+      // Keep footer deep links accurate if visitors change the selected service.
+      const url = new URL(location.href);
+      if (url.searchParams.has('filter') && location.protocol !== 'file:') {
+        if (btn.dataset.filter === 'all') url.searchParams.delete('filter');
+        else url.searchParams.set('filter', btn.dataset.filter);
+        history.replaceState(history.state, '', url);
       }
     });
   });
+
+  const worksFilters = document.querySelector('.works-filters');
+  if (worksFilters) {
+    const requestedFilter = new URLSearchParams(location.search).get('filter');
+    const selected = [...portfolioFilterBtns].find(btn => btn.dataset.filter === requestedFilter);
+    if (selected) selectPortfolioFilter(selected);
+  }
 
   // =========================================================================
   // 7. MODAL UTILITIES (CASE STUDY, VIDEO LIGHTBOX) — FOCUS MANAGED
@@ -989,7 +1004,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Contact Form Submission — custom inline validation + Netlify Forms / Formspree
+  // Contact form — only a confirmed Google Sheets write counts as success.
   const smartContactForm = document.getElementById('smart-contact-form');
   const formSubmitBtn = document.getElementById('form-submit-btn');
   const submitBtnText = document.getElementById('submit-btn-text');
@@ -1081,47 +1096,51 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  let pendingInquiry = null;
   smartContactForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    if (!validateForm()) return;
-
-    if (formSubmitBtn && submitBtnText) {
-      formSubmitBtn.disabled = true;
-      submitBtnText.textContent = submitBusyLabel;
-    }
-
-    const formData = new FormData(smartContactForm);
+    if (formSubmitBtn.disabled || !validateForm()) return;
+    const fields = new URLSearchParams(new FormData(smartContactForm));
+    const snapshot = fields.toString();
+    const controls = [...smartContactForm.elements].filter(control => !control.disabled);
+    controls.forEach(control => { control.disabled = true; });
+    submitBtnText.textContent = submitBusyLabel;
 
     try {
+      // Reuse the ID if a save succeeded but its acknowledgement was lost.
+      if (pendingInquiry?.snapshot !== snapshot) {
+        pendingInquiry = { snapshot, id: crypto.randomUUID() };
+      }
+      fields.set('submissionId', pendingInquiry.id);
       const response = await fetch(smartContactForm.action, {
         method: 'POST',
-        body: new URLSearchParams(formData)
+        body: fields,
+        signal: AbortSignal.timeout(25000)
       });
-
-      if (response.ok) {
-        // Success state
-        if (smartContactForm) smartContactForm.style.display = 'none';
-        if (formSuccessMessage) formSuccessMessage.style.display = 'block';
-        showToast('Message sent! We\'ll reply within 4 hours.');
-      } else {
-        throw new Error('Server error');
+      if (!response.ok) throw new Error('Submission failed');
+      const receipt = await response.json();
+      if (receipt.ok !== true || receipt.submissionId !== pendingInquiry.id) {
+        throw new Error('Missing save confirmation');
       }
-    } catch (err) {
-      // Network / server error — show inline error, never alert()
+      pendingInquiry = null;
+      smartContactForm.style.display = 'none';
+      formSuccessMessage.style.display = 'block';
+      showToast('Response submitted successfully!');
+      resetFormBtn?.focus({ preventScroll: true });
+    } catch {
       let errorEl = document.getElementById('form-inline-error');
       if (!errorEl) {
         errorEl = document.createElement('p');
         errorEl.id = 'form-inline-error';
+        errorEl.setAttribute('role', 'alert');
         errorEl.style.cssText = 'color: #f87171; font-size: 0.875rem; margin-top: 0.75rem; text-align: center;';
         smartContactForm?.appendChild(errorEl);
       }
-      errorEl.textContent = 'Something went wrong. Please email us directly at Ninjadesignhub@gmail.com';
+      errorEl.textContent = 'We couldn’t confirm your submission. Please retry or email Ninjadesignhub@gmail.com.';
     } finally {
-      if (formSubmitBtn && submitBtnText) {
-        formSubmitBtn.disabled = false;
-        submitBtnText.textContent = submitDefaultLabel;
-      }
+      controls.forEach(control => { control.disabled = false; });
+      submitBtnText.textContent = submitDefaultLabel;
     }
   });
 
@@ -1130,6 +1149,7 @@ document.addEventListener('DOMContentLoaded', () => {
       smartContactForm.reset();
       smartContactForm.style.display = 'block';
       clearAllErrors();
+      document.getElementById('contact-name')?.focus({ preventScroll: true });
     }
     if (formSuccessMessage) formSuccessMessage.style.display = 'none';
     if (formSubmitBtn && submitBtnText) {

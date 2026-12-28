@@ -2,6 +2,7 @@
   "name": "ninja-design-hub",
   "private": true,
   "scripts": {
+    "preview": "node scripts/static-server.mjs . 4173 --contact",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

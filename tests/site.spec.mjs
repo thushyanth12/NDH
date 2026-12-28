@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 
 const categories = ['web-development', 'brand-design', 'video-motion', 'social-growth'];
+const footerFilters = { web: 3, brand: 2, video: 2, social: 1, content: 1 };
 const test = base.extend({
   guard: [async ({ context, page }, use, info) => {
     const errors = [];
@@ -25,7 +26,8 @@ const test = base.extend({
       const request = route.request();
       if (request.method() === 'POST' && request.url() === form.endpoint) {
         form.submissions.push(request.postData());
-        return route.fulfill({ status: form.status, json: { ok: form.status === 200 } });
+        const submissionId = new URLSearchParams(request.postData()).get('submissionId');
+        return route.fulfill({ status: form.status, json: form.receipt ?? { ok: form.status === 200, submissionId } });
       }
       if (!['GET', 'HEAD'].includes(request.method())) {
         errors.push('Blocked unexpected ' + request.method() + ' ' + request.url());
@@ -57,6 +59,9 @@ for (const name of ['index', 'works', ...categories]) {
       await expect(works).toContainText('Works');
       await expect(page.locator(menu + ' a[href="works.html"] + a')).toContainText('Services');
     }
+    const links = page.locator('footer a[href^="works.html?filter="]');
+    expect(await links.evaluateAll(items => items.map(a => a.getAttribute('href'))))
+      .toEqual(Object.keys(footerFilters).map(key => 'works.html?filter=' + key));
     await info.attach(name + '-' + info.project.name, { body: await page.screenshot(), contentType: 'image/png' });
     const overflow = await page.locator('.portfolio-card-footer, .portfolio-card-footer .btn, .subpage-cta-actions .btn')
       .evaluateAll(elements => elements.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.innerText));
@@ -134,14 +139,18 @@ test('service cards stay on the homepage and only the plus buttons start inquiri
   }
 });
 
-for (const destination of [...categories.map(name => name + '.html'), 'social-growth.html#content-work']) {
-  test(destination + ' footer navigation round trip', async ({ page }) => {
-    await page.goto('/index.html#services');
-    await page.locator('footer a[href="' + destination + '"]').click();
-    await expect(page).toHaveURL('/' + destination);
-    await page.locator('.breadcrumb-nav a[href="index.html#services"]').click();
-    await expect(page).toHaveURL('/index.html#services');
-    await expect(page.locator('#services')).toBeInViewport();
+for (const [filter, count] of Object.entries(footerFilters)) {
+  test(filter + ' footer service opens matching Works projects', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.locator('footer a[href="works.html?filter=' + filter + '"]').click();
+    await expect(page).toHaveURL('/works.html?filter=' + filter);
+    await expect(page.locator('.works-filters [aria-pressed="true"]')).toHaveAttribute('data-filter', filter);
+    const visible = page.locator('#portfolio-grid .portfolio-card:visible');
+    await expect(visible).toHaveCount(count);
+    await expect(visible.and(page.locator('[data-category~="' + filter + '"]'))).toHaveCount(count);
+    await page.locator('.works-filters [data-filter="all"]').click();
+    await expect(visible).toHaveCount(8);
+    await expect(page).toHaveURL('/works.html');
   });
 }
 
@@ -370,6 +379,7 @@ test('FAQ accordion', async ({ page }) => {
 test('inquiry validation, mocked failure, retry and reset', async ({ page, guard }) => {
   await page.goto('/index.html#services');
   guard.endpoint = await page.locator('#smart-contact-form').evaluate(form => form.action);
+  expect(new URL(guard.endpoint).pathname).toBe('/.netlify/functions/contact');
   await page.locator('.select-service-inquiry[data-service="web-dev"]').first().click();
   await expect(page.locator('#contact-service')).toHaveValue('web-dev');
   await expect(page.locator('#contact-name')).toBeFocused();
@@ -381,16 +391,31 @@ test('inquiry validation, mocked failure, retry and reset', async ({ page, guard
   await page.locator('#contact-email').fill('test@example.invalid');
   await page.locator('#contact-message').fill('Synthetic test enquiry only.');
   guard.status = 503;
+  // Two clicks in the same event loop turn must issue only one POST.
+  await submit.evaluate(button => {
+    button.click();
+    button.click();
+  });
+  await expect(page.locator('#form-inline-error')).toBeVisible();
+  expect(guard.submissions).toHaveLength(1);
+  await expect(page.locator('#contact-message')).toHaveValue('Synthetic test enquiry only.');
+  guard.status = 200;
+  guard.receipt = { ok: true, submissionId: 'wrong-id' };
   await submit.click();
   await expect(page.locator('#form-inline-error')).toBeVisible();
-  guard.status = 200;
+  await expect(page.locator('#form-success-message')).toBeHidden();
+  await expect(page.locator('#toast')).not.toHaveClass(/show/);
+  guard.receipt = null;
   await submit.click();
   await expect(page.locator('#form-success-message')).toBeVisible();
-  expect(guard.submissions).toHaveLength(2);
+  await expect(page.locator('#toast.show')).toHaveText('Response submitted successfully!');
+  expect(guard.submissions).toHaveLength(3);
+  const submissionId = new URLSearchParams(guard.submissions[0]).get('submissionId');
+  expect(submissionId).toMatch(/^[\da-f-]{36}$/);
   for (const payload of guard.submissions) {
-    expect(Object.fromEntries(new URLSearchParams(payload))).toMatchObject({
+    expect(Object.fromEntries(new URLSearchParams(payload))).toEqual({
       name: 'Browser Test', email: 'test@example.invalid', service: 'web-dev',
-      message: 'Synthetic test enquiry only.', 'form-name': 'ndh-contact', 'bot-field': ''
+      message: 'Synthetic test enquiry only.', submissionId, 'bot-field': ''
     });
   }
   await page.locator('#reset-form-btn').click();

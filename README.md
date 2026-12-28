@@ -133,11 +133,23 @@ Enable Pages under **Settings → Pages → Branch: main / root**.
 
 Live URL: `https://thushyanth12.github.io/ndj/`
 
-### Netlify / Vercel
+### Netlify
 
 1. Connect the repository.
 2. Set **Publish directory** to `.` (root).
 3. No build command needed.
+4. Set up the contact function below before publishing. A static file server alone cannot submit inquiries.
+
+### Contact form and Google Sheets
+
+The browser sends the four form fields and a retry ID to `/.netlify/functions/contact`. The function forwards valid inquiries to Google Apps Script. Google Sheets is the only submission store. Existing Netlify Forms records remain untouched.
+
+1. Open the private CLIENT RESPONSE workbook. Its tab with ID 0 must be blank or have the six headers from [Contact.gs](apps-script/Contact.gs). Open Extensions → Apps Script, add the script to the bound project, save and run `setupContact` as the owner. Review the permissions. Setup creates the headers and a hidden ID column and stores the spreadsheet ID and a generated secret in Script Properties. Running setup again preserves the secret and existing rows.
+2. Deploy a web app that executes as the owner and accepts requests from Anyone. The script rejects requests without the shared secret. Keep the spreadsheet itself private. Use the deployed URL ending in `/exec`. Deploy a new version when changing the script.
+3. Configure `NDH_SCRIPT_URL` and `NDH_CONTACT_SECRET` in Netlify's environment settings for Functions. Use the deployed URL and the matching secret from Project Settings → Script Properties. Keep these values outside the published directory, browser code and Git. Configure only trusted deployment contexts. Use a test spreadsheet for untrusted previews.
+4. Run `node --test tests/contact.unit.mjs` and `npm run test:e2e -- --grep "inquiry validation"` for offline checks. They simulate Google and never send a real inquiry. In a trusted preview, submit a labeled test, verify one row with the expected values, then confirm the popup and reset control. A missing or invalid confirmation should preserve the fields and offer a retry.
+
+For a live local test with Node 22.13 or newer, run `npm run preview` and open [the contact section](http://127.0.0.1:4173/index.html#contact). This preview writes real inquiries to the configured sheet. Set the two variables in the server environment or, on Windows, in `%LOCALAPPDATA%\NDH\contact.env` outside the website. The preview does not configure the production Netlify site.
 
 ### Other hosts (AWS S3, Cloudflare Pages, Firebase Hosting)
 
@@ -174,7 +186,7 @@ For case studies, reuse the same `data-case` key as the service page. The dialog
 
 ### Contact email
 
-Replace `hello@ninjadesignhub.com` in `index.html` (contact section `<a href="mailto:…">` and the form action).
+The founder and studio email links in `index.html` are separate from the contact form. Update the fallback studio email in `script.js` if it changes.
 
 ### Social links
 
