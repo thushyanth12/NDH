@@ -1966,6 +1966,7 @@ body.mobile-nav-active .mobile-drawer {
   align-items: center;
   gap: 0.65rem;
   flex: 1;
+  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.5rem 0.25rem;
@@ -2050,29 +2051,33 @@ body.mobile-nav-active .mobile-drawer {
 
 @media (max-width: 640px) {
   .portfolio-filter-carousel-wrapper {
+    max-width: 100%;
     gap: 0.4rem;
   }
   .portfolio-filter-carousel-wrapper::before {
-    left: 36px;
+    left: calc(44px + 0.4rem);
     width: 24px;
   }
   .portfolio-filter-carousel-wrapper::after {
-    right: 36px;
+    right: calc(44px + 0.4rem);
     width: 24px;
   }
   .filter-carousel-arrow {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
   .filter-carousel-arrow svg {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
   }
   .portfolio-filter-tabs {
     gap: 0.45rem;
     padding: 0.4rem 0.15rem;
   }
   .filter-btn {
+    min-height: 44px;
     padding: 0.5rem 0.95rem;
     font-size: 0.8rem;
   }
@@ -3525,6 +3530,15 @@ body.mobile-nav-active .mobile-drawer {
   .footer-top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-brand-col,
   .footer-top-grid.home-footer > :last-child { grid-column: 1 / -1; }
+  .footer-links-col h4 { margin-bottom: 0.5rem; }
+  .footer-links-list { gap: 0; }
+  .footer-links-list li { display: flex; }
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    line-height: 1.25;
+  }
 }
 
 @media (min-width: 960px) {
@@ -3830,8 +3844,7 @@ body.page-ready .hero-stats-grid.hero-entrance {
 
   /* Modal full-screen on small phones with safe-area support */
   .modal-backdrop {
-    padding: 0.5rem;
-    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0.5rem));
+    padding: 0.5rem 0.5rem 0;
     align-items: flex-end;
   }
 
@@ -3840,7 +3853,18 @@ body.page-ready .hero-stats-grid.hero-entrance {
     max-height: 92vh;
     max-height: 92dvh;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
     padding-bottom: max(1rem, env(safe-area-inset-bottom, 1rem));
+  }
+
+  #video-lightbox-modal {
+    align-items: center;
+    padding: 1rem;
+  }
+
+  #video-lightbox-modal .modal-card {
+    border-radius: var(--radius-lg);
+    border-bottom: 1px solid var(--border-medium);
   }
 
   /* Time slot grid: 2-col on small phones */
@@ -4633,8 +4657,6 @@ select {
     justify-content: center;
   }
   .scroll-top {
-    width: 38px;
-    height: 38px;
     border-radius: var(--radius-full);
     right: max(14px, env(safe-area-inset-right, 14px));
     bottom: max(14px, env(safe-area-inset-bottom, 14px));
@@ -4731,8 +4753,26 @@ select {
   height: auto;
   aspect-ratio: 16 / 10;
 }
-.portfolio-card-portrait img { object-fit: contain; }
-.portfolio-card:hover .portfolio-card-portrait img { transform: none; }
+.portfolio-card-portrait,
+.portfolio-card-media:has(img[src*="project-brand"]),
+.portfolio-card-media:has(img[src*="project-commerce"]),
+.portfolio-card-media:has(img[src*="project-mobile"]) {
+  background: #000000;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.portfolio-card-portrait img,
+.portfolio-card-media img[src*="project-brand"],
+.portfolio-card-media img[src*="project-commerce"],
+.portfolio-card-media img[src*="project-mobile"] {
+  object-fit: contain;
+  padding: 0.75rem;
+}
+.portfolio-card:hover .portfolio-card-portrait img,
+.portfolio-card:hover .portfolio-card-media img[src*="project-brand"],
+.portfolio-card:hover .portfolio-card-media img[src*="project-commerce"],
+.portfolio-card:hover .portfolio-card-media img[src*="project-mobile"] {
+  transform: none;
+}
 .case-study-image { display: block; width: 100%; height: auto; }
 body.modal-open .scroll-top { visibility: hidden; }
 
@@ -4752,7 +4792,14 @@ body.modal-open .scroll-top { visibility: hidden; }
   .subpage-topbar { margin-bottom: 1rem; }
   .subpage-topbar .btn-back { display: none; }
   .breadcrumb-nav { flex-wrap: wrap; }
-  .breadcrumb-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .breadcrumb-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
   .subpage-hero-desc { margin-bottom: 1.25rem; }
   .service-card { padding: clamp(1rem, 5vw, 1.5rem); }
   .service-details { border-top: 1px solid var(--border-subtle); }

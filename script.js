@@ -279,6 +279,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.querySelectorAll('.nav-link');
   const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
   const scrollTopBtn = document.getElementById('scroll-top');
+  const siteFooter = document.querySelector('footer.site-footer') || document.querySelector('footer');
+  const contactSection = document.getElementById('contact');
+  const mobileContactQuery = window.matchMedia('(max-width: 959.98px)');
+  let isFooterVisible = false;
+  let isContactFieldFocused = false;
+  let hasFooterObserver = false;
 
   if (currentYearSpan) {
     currentYearSpan.textContent = new Date().getFullYear();
@@ -309,13 +315,50 @@ document.addEventListener('DOMContentLoaded', () => {
    * Append Exact Scroll-To-Top Toggle
    */
   function toggleScrollTop() {
-    if (scrollTopBtn) {
-      if (window.scrollY > 100) {
-        scrollTopBtn.classList.add('active');
-      } else {
-        scrollTopBtn.classList.remove('active');
+    if (!scrollTopBtn) return;
+    const footerInView = hasFooterObserver
+      ? isFooterVisible
+      : !!siteFooter && (() => {
+          const rect = siteFooter.getBoundingClientRect();
+          return rect.top < window.innerHeight && rect.bottom > 0;
+        })();
+    const hideForContactFocus = isContactFieldFocused && mobileContactQuery.matches;
+    const shouldShow = window.scrollY > 100 && !footerInView && !hideForContactFocus;
+    scrollTopBtn.classList.toggle('active', shouldShow);
+  }
+
+  if (scrollTopBtn && siteFooter && 'IntersectionObserver' in window) {
+    hasFooterObserver = true;
+    const footerObserver = new IntersectionObserver((entries) => {
+      const latest = entries[entries.length - 1];
+      if (!latest) return;
+      isFooterVisible = latest.isIntersecting;
+      toggleScrollTop();
+    }, { threshold: 0 });
+    footerObserver.observe(siteFooter);
+  }
+
+  if (scrollTopBtn && contactSection) {
+    const isContactFormField = (el) => el instanceof Element && el.matches('input, textarea, select');
+
+    contactSection.addEventListener('focusin', (e) => {
+      if (isContactFormField(e.target)) {
+        isContactFieldFocused = true;
+        toggleScrollTop();
       }
-    }
+    });
+
+    contactSection.addEventListener('focusout', (e) => {
+      if (!isContactFormField(e.target)) return;
+      const next = e.relatedTarget;
+      const stillInContactField = next && contactSection.contains(next) && isContactFormField(next);
+      if (!stillInContactField) {
+        isContactFieldFocused = false;
+        toggleScrollTop();
+      }
+    });
+
+    mobileContactQuery.addEventListener('change', toggleScrollTop);
   }
 
   scrollTopBtn?.addEventListener('click', (e) => {

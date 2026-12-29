@@ -37,15 +37,20 @@
 .works .portfolio-card-media {
   flex: none;
   aspect-ratio: 16 / 10;
-  background: #191715;
+  background: #000000;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .works .portfolio-card-media img {
   object-fit: contain;
-  background: #050505;
+  background: transparent;
+  padding: 0.75rem;
 }
 
-.works .works-photo img { object-fit: cover; }
+.works .works-photo img {
+  object-fit: cover;
+  padding: 0;
+}
 
 .works-service {
   margin: 0 0 .45rem;
