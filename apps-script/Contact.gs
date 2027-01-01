@@ -32,6 +32,28 @@ function receipt_(id) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function notifyInquiry_(data) {
+  const mail = {
+    to: 'ninjadesignhub@gmail.com',
+    subject: 'New client inquiry | Ninja Design Hub',
+    body: [
+      'A new website inquiry was saved in CLIENT RESPONSE.',
+      '',
+      'Name: ' + data.name,
+      'Email: ' + data.email,
+      'Service: ' + data.service,
+      '',
+      'Project description:',
+      data.message
+    ].join('\n')
+  };
+  // Only a single plain address may be used as a reply header.
+  if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(data.email)) {
+    mail.replyTo = data.email;
+  }
+  MailApp.sendEmail(mail);
+}
+
 function doPost(e) {
   try {
     const config = PropertiesService.getScriptProperties().getProperties();
@@ -72,10 +94,17 @@ function doPost(e) {
       sheet.getRange(row, 2, 1, 5).setNumberFormat('@');
       sheet.getRange(row, 1, 1, 6).setValues([[new Date(), ...text, id]]);
       SpreadsheetApp.flush();
-      return receipt_(sheet.getRange(row, 6).getValue() === id ? id : undefined);
+      if (sheet.getRange(row, 6).getValue() !== id) return receipt_();
     } finally {
       lock.releaseLock();
     }
+    // Only newly saved rows reach here. A mail failure must not trigger a resubmission.
+    try {
+      notifyInquiry_(data);
+    } catch (mailError) {
+      console.error('Inquiry saved but notification failed. Check MailApp permissions and quota.');
+    }
+    return receipt_(id);
   } catch (error) {
     // Return no submitted values or internal errors to public callers.
     return receipt_();

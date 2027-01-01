@@ -8,6 +8,7 @@ import contact from '../netlify/functions/contact.mjs';
 // Run the actual handler against a small in-memory substitute for Apps Script services.
 function simulateSheets() {
   const rows = [];
+  const emails = [];
   const props = {};
   const sheet = {
     getLastRow: () => rows.length, getMaxRows: () => 1000,
@@ -29,6 +30,7 @@ function simulateSheets() {
   };
   const book = { getSheetById: n => n === 0 && sheet, getName: () => 'CLIENT RESPONSE', getId: () => 'test' };
   const runtime = vm.createContext({
+    MailApp: { sendEmail: mail => emails.push(mail) },
     SpreadsheetApp: { getActiveSpreadsheet: () => book, openById: id => id === 'test' && book, flush() {} },
     PropertiesService: { getScriptProperties: () => ({
       getProperties: () => props, setProperty: (k,v) => { props[k] = v; }, getProperty: k => props[k]
@@ -39,7 +41,7 @@ function simulateSheets() {
   });
   vm.runInContext(readFileSync(new URL('../apps-script/Contact.gs', import.meta.url), 'utf8'), runtime);
   runtime.setupContact();
-  return { rows, props, runtime };
+  return { rows, props, runtime, emails };
 }
 
 function send(input = {}) {
@@ -51,7 +53,7 @@ function send(input = {}) {
 }
 
 test('the function and script save a single safe row even after a lost response', async t => {
-  const { rows, props, runtime } = simulateSheets();
+  const { rows, props, runtime, emails } = simulateSheets();
   process.env.NDH_SCRIPT_URL = 'https://script.google.com/macros/s/test/exec';
   process.env.NDH_CONTACT_SECRET = props.NDH_CONTACT_SECRET;
   let loseReply = true;
@@ -69,6 +71,11 @@ test('the function and script save a single safe row even after a lost response'
   assert.deepEqual(await (await send(data)).json(), { ok: true, submissionId: data.submissionId });
   assert.equal(rows.length, 2);
   assert.deepEqual(rows[1].slice(1), ['Example','test@example.invalid','Website',"'=2+3 and more", data.submissionId]);
+  assert.equal(emails.length, 1);
+  assert.equal(emails[0].to, 'ninjadesignhub@gmail.com');
+  assert.equal(emails[0].replyTo, 'test@example.invalid');
+  assert.match(emails[0].body, /Name: Example\nEmail: test@example.invalid\nService: Website/);
+  assert.ok(emails[0].body.endsWith(data.message));
   runtime.setupContact();
   assert.equal((await send()).status, 200);
   assert.equal(rows.length, 3);
@@ -78,6 +85,27 @@ test('the function and script save a single safe row even after a lost response'
   rows[0][1] = 'Wrong header';
   assert.equal((await send()).status, 502);
   assert.equal(rows.length, 3);
+  assert.equal(emails.length, 2);
+});
+
+test('mail failure preserves receipt and row without retrying the notification', () => {
+  const { rows, props, runtime } = simulateSheets();
+  const submissionId = randomUUID();
+  const event = { postData: { contents: JSON.stringify({
+    secret: props.NDH_CONTACT_SECRET, submissionId, name: 'Test', email: 'test@example.invalid',
+    service: 'Website', message: 'Test inquiry'
+  }) } };
+  let attempts = 0;
+  runtime.MailApp.sendEmail = () => {
+    attempts++;
+    throw new Error('Quota exceeded');
+  };
+  for (let i = 0; i < 2; i++) {
+    assert.deepEqual(JSON.parse(runtime.doPost(event)), { ok: true, submissionId });
+  }
+  assert.equal(attempts, 1);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[1][5], submissionId);
 });
 
 test('reuse cleared rows from row 2 while preserving partial entries and later retries', () => {
