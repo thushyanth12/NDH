@@ -31,12 +31,10 @@
   <!-- Progressive enhancement flag: gates entrance/reveal styles on JS availability -->
   <script>document.documentElement.classList.add('js');</script>
 
-  <!-- Fetch only the artwork used by the current hero layout. -->
-  <link rel="preload" as="image" fetchpriority="high" href="assets/ninja-small.webp" media="(max-width: 1023.98px)" />
   <link rel="preload" as="image" fetchpriority="high" href="assets/ninja.webp" media="(min-width: 1024px)" />
 
   <!-- Refresh these asset versions when their contents change. -->
-  <link rel="stylesheet" href="styles.css?v=f20529a6" />
+  <link rel="stylesheet" href="styles.css?v=27b22417" />
 
   <!-- If JavaScript is unavailable, skip the preloader & reveal animations -->
   <noscript>
@@ -107,7 +105,7 @@
       <a href="#home" class="brand-logo" aria-label="Ninja Design Hub Home">
         <picture>
           <source srcset="assets/logo-sm.webp" type="image/webp" />
-          <img src="assets/logo-sm.png" alt="Ninja Design Hub" width="32" height="32" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <img src="assets/logo-sm.png" alt="Ninja Design Hub" width="32" height="32" decoding="async" />
         </picture>
         <div class="brand-logo-fallback" style="display:none;">N</div>
         <span>Ninja Design Hub</span>
@@ -143,7 +141,7 @@
         <div class="brand-logo">
           <picture>
             <source srcset="assets/logo-sm.webp" type="image/webp" />
-            <img src="assets/logo-sm.png" alt="Ninja Design Hub" width="32" height="32" decoding="async" onerror="this.style.display='none';" />
+            <img src="assets/logo-sm.png" alt="Ninja Design Hub" width="32" height="32" decoding="async" />
           </picture>
           <span>Ninja Design Hub</span>
         </div>
@@ -262,52 +260,7 @@
     </section>
 
     <!-- =========================================================================
-         2b. FOUNDER STORY — Why NDJ Exists
-         ========================================================================= -->
-    <section class="founder-section" id="founder">
-      <div class="container">
-        <div class="founder-inner">
-          <!-- Founder Avatar -->
-          <div class="founder-avatar-wrap">
-            <div class="founder-avatar">
-              <span class="founder-initials">T</span>
-            </div>
-            <div class="founder-badge">
-              <span class="pulse-dot"></span>
-              <span>CTO &amp; Web developer</span>
-            </div>
-          </div>
-          <!-- Founder Story -->
-          <div class="founder-story">
-            <div class="section-tag">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-              <span>Why WE Started Ninja Design Hub</span>
-            </div>
-            <blockquote class="founder-quote">
-              “We got tired of watching good products fail because of poor websites or unclear branding. Ninja Design Hub started with one goal: help ambitious founders look credible and convert traffic into revenue. Three years in, we’ve delivered over 10 production assets and I still personally review every deliverable before it ships.”
-            </blockquote>
-            <div class="founder-meta">
-              <strong class="founder-name">Thushyanth A.</strong>
-              <span class="founder-role">CTO, Ninja Design Hub</span>
-            </div>
-            <div class="founder-links">
-              <a href="https://www.linkedin.com/in/thushyanth-a-053632328/" target="_blank" rel="noopener noreferrer" class="founder-link-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-                <span>Connect on LinkedIn</span>
-              </a>
-              <a href="mailto:thushyanth12082006@gmail.com" class="founder-link-btn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-                <span>Email me directly</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <!-- =========================================================================
-         2c. FEATURED CLIENTS — Trust Signal Strip
+         2b. FEATURED CLIENTS — Trust Signal Strip
          ========================================================================= -->
     <section class="clients-section" aria-label="Trusted by ambitious brands">
       <div class="container">
@@ -936,7 +889,7 @@
           <a href="#home" class="brand-logo">
             <picture>
               <source srcset="assets/logo-sm.webp" type="image/webp" />
-              <img src="assets/logo-sm.png" alt="Ninja Design Hub" width="36" height="36" decoding="async" onerror="this.style.display='none';" />
+              <img src="assets/logo-sm.png" alt="Ninja Design Hub" width="36" height="36" decoding="async" />
             </picture>
             <span>Ninja Design Hub</span>
           </a>
@@ -1060,6 +1013,6 @@
   </a>
 
   <!-- JavaScript -->
-  <script src="script.js?v=83b4545e" defer></script>
+  <script src="script.js?v=349937e8" defer></script>
 </body>
 </html>

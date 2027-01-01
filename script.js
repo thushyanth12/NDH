@@ -4,6 +4,17 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Handle missing logos without allowing inline script attributes.
+  document.querySelectorAll('img[src="assets/logo-sm.png"]').forEach(img => {
+    const hideBrokenLogo = () => {
+      img.style.display = 'none';
+      const fallback = (img.closest('picture') || img).nextElementSibling;
+      if (fallback?.matches('.brand-logo-fallback')) fallback.style.display = 'flex';
+    };
+    img.addEventListener('error', hideBrokenLogo, { once: true });
+    if (img.complete && !img.naturalWidth) hideBrokenLogo();
+  });
+
   // =========================================================================
   // 0. MOTION & ACCESSIBILITY HELPERS
   // =========================================================================

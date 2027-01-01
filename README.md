@@ -118,27 +118,14 @@ Open the URL printed in the terminal (usually **http://localhost:3000**).
 
 ## 🌐 Deployment
 
-The site consists of static files — deploy to any static host with zero build step.
-
-### GitHub Pages (recommended)
-
-```bash
-# Push the main branch — GitHub Pages serves index.html automatically
-git add .
-git commit -m "feat: update portfolio"
-git push origin main
-```
-
-Enable Pages under **Settings → Pages → Branch: main / root**.
-
-Live URL: `https://thushyanth12.github.io/ndj/`
+Use Netlify for the contact function and security headers. Other hosts require equivalent configuration.
 
 ### Netlify
 
-1. Connect the repository.
-2. Set **Publish directory** to `.` (root).
-3. No build command needed.
-4. Set up the contact function below before publishing. A static file server alone cannot submit inquiries.
+1. Connect the repository. Use Node 22 or later.
+2. Keep the build command and publish directory from `netlify.toml`. Run `node scripts/build-public.mjs` to preview the public files in `dist/`. Add new public files to the list in that script.
+3. The Content Security Policy permits the short inline homepage startup script by its SHA-256 hash. Update the hash if that script changes.
+4. Set up the contact function below before publishing.
 
 ### Contact form and Google Sheets
 

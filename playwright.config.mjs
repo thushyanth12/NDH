@@ -16,5 +16,5 @@ export default defineConfig({
     name: width + 'x' + height,
     use: { viewport: { width, height }, isMobile: width < 960, hasTouch: width < 960 }
   })),
-  webServer: { command: 'node scripts/static-server.mjs . 19429', url: baseURL, reuseExistingServer: false }
+  webServer: { command: 'node scripts/build-public.mjs && node scripts/static-server.mjs dist 19429', url: baseURL, reuseExistingServer: false }
 });

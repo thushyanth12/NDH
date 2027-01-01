@@ -5,6 +5,10 @@ import path from "node:path";
 const root = path.resolve(process.argv[2] ?? ".");
 const port = Number(process.argv[3] ?? 4173);
 const origin = `http://127.0.0.1:${port}`;
+// Exercise the deployed script policy during local previews and browser tests.
+const netlify = await readFile(new URL('../netlify.toml', import.meta.url), 'utf8');
+const policy = netlify.match(/^\s*Content-Security-Policy\s*=\s*"([^"]+)"/m)?.[1];
+if (!policy) throw new Error('Missing Content-Security-Policy in netlify.toml');
 // Opt in only for the local integration preview. Playwright's static server stays offline.
 const contact = process.argv.includes("--contact")
   ? (await import("../netlify/functions/contact.mjs")).default
@@ -68,7 +72,10 @@ createServer(async (request, response) => {
     }
 
     const data = await readFile(filePath);
-    response.writeHead(200, { "Content-Type": types.get(path.extname(filePath)) ?? "application/octet-stream" });
+    response.writeHead(200, {
+      "Content-Type": types.get(path.extname(filePath)) ?? "application/octet-stream",
+      "Content-Security-Policy": policy
+    });
     response.end(data);
   } catch {
     response.writeHead(404);

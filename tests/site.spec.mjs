@@ -76,7 +76,7 @@ for (const name of ['index', 'works', ...categories]) {
   });
 }
 
-test('reduced motion keeps client marks and tools visible and loads one hero image', async ({ page }) => {
+test('reduced motion keeps client marks and tools visible and loads hero artwork only on desktop', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const artwork = [];
   page.on('request', request => {
@@ -87,7 +87,7 @@ test('reduced motion keeps client marks and tools visible and loads one hero ima
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
   const large = page.viewportSize().width >= 1024;
-  expect(artwork).toEqual([large ? '/assets/ninja.webp' : '/assets/ninja-small.webp']);
+  expect(artwork).toEqual(large ? ['/assets/ninja.webp'] : []);
   for (const [track, count] of [['.clients-marquee-track', 6], ['.marquee-track', 8]]) {
     await expect(page.locator(track)).toHaveCSS('animation-name', 'none');
     const items = page.locator(track + ' > :visible');

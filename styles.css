@@ -989,20 +989,6 @@ body.mobile-nav-active .mobile-drawer {
   }
 }
 
-/* The original orbital scene is hidden on smaller screens. */
-@media (max-width: 1023.98px) {
-  #home .hero-grid::after {
-    content: "";
-    display: block;
-    justify-self: center;
-    width: min(100%, 42rem);
-    aspect-ratio: 1.55;
-    pointer-events: none;
-    background: url("assets/ninja-small.webp") center / cover no-repeat;
-    mask-image: radial-gradient(ellipse 60% 55% at 52% 49%, black 73%, transparent 100%);
-  }
-}
-
 .hero-section {
   position: relative;
   padding-top: clamp(4rem, 7vw, 7rem);
@@ -3954,127 +3940,6 @@ body.page-ready .hero-stats-grid.hero-entrance {
 
 
 /* ==========================================================================
-   FOUNDER SECTION
-   ========================================================================== */
-.founder-section {
-  padding: clamp(4rem, 8vw, 7.5rem) 0;
-  border-top: 1px solid var(--border-subtle);
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.founder-inner {
-  display: flex;
-  align-items: center;
-  gap: clamp(2rem, 6vw, 6rem);
-  max-width: 68rem;
-  margin-inline: auto;
-  flex-wrap: wrap;
-}
-
-.founder-avatar-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  flex-shrink: 0;
-}
-
-.founder-avatar {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  background: var(--grad-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2.5rem;
-  font-weight: 800;
-  color: #fff;
-  font-family: var(--font-brand);
-  box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px rgba(255, 69, 0, 0.35);
-}
-
-.founder-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.65rem;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  border-radius: var(--radius-full);
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #34d399;
-  white-space: nowrap;
-}
-
-.founder-story {
-  flex: 1;
-  min-width: 280px;
-}
-
-.founder-quote {
-  font-size: clamp(1.0625rem, 1.7vw, 1.375rem);
-  line-height: 1.55;
-  color: var(--text-primary);
-  letter-spacing: -.025em;
-  border-left: 2px solid var(--accent-primary);
-  padding-left: 1.25rem;
-  margin: 0 0 1.5rem;
-}
-
-.founder-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.founder-name {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #fff;
-}
-
-.founder-role {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-
-.founder-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.founder-link-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border-radius: var(--radius-full);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: all var(--transition-normal);
-}
-
-.founder-link-btn:hover {
-  border-color: var(--accent-primary);
-  color: var(--accent-secondary);
-  background: rgba(255, 75, 31, 0.06);
-  transform: translateY(-1px);
-}
-
-.founder-link-btn svg {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-
-/* ==========================================================================
    TESTIMONIALS SECTION
    ========================================================================== */
 .testimonials-section {
@@ -4283,29 +4148,6 @@ select {
   .category-hub-desc {
     line-height: 1.75;
     font-size: 1rem;
-  }
-
-  /* Founder section: stack vertically on mobile */
-  .founder-inner {
-    flex-direction: column;
-    text-align: center;
-    align-items: center;
-  }
-
-  .founder-quote {
-    border-left: none;
-    border-top: 3px solid var(--accent-primary);
-    padding-left: 0;
-    padding-top: 1rem;
-    text-align: left;
-  }
-
-  .founder-links {
-    justify-content: center;
-  }
-
-  .founder-meta {
-    justify-content: center;
   }
 }
 
